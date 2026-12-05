@@ -22,3 +22,7 @@ Format : date heure | outil/modèle | ticket | phase | action | état
 - 2026-12-05 11:25 | claude-code/claude-opus-5-5 | -/- | - | note : Ticket 01 : app = create_app() au niveau module crée data.db (ignoré par git) à l'import ; laissé tel quel, à revoir si gênant (recommandation du développeur). | -
 - 2026-12-05 11:27 | claude-code/claude-opus-5-5 | qltur-g/01 | review | revue docs/features/qltur-g/reviews/01-1.md lue | clean
 - 2026-12-05 11:27 | claude-code/claude-opus-5-5 | qltur-g/01 | review | advance accepté (review-1) | security-review
+- 2026-12-05 11:27 | claude-code/claude-opus-5-5 | qltur-g/01 | security-review | next : lancer factory-security-reviewer | en cours
+- 2026-12-05 11:28 | claude-code/claude-opus-5-5 | qltur-g/01 | - | note : Revue 01-1 clean. Question 2 (architecture.md et modèle de menaces absents) : pas de factory-architect hors de factory next ; le chemin site v2 ne le demande pas, la spec porte les décisions d'implémentation. Leçon à écrire pour l'usine. Question 1 (module Salon pur, F-006) : à faire au ticket 02 avec le cœur Partie. | -
+- 2026-12-05 11:29 | claude-code/claude-opus-5-5 | qltur-g/01 | security-review | revue docs/features/qltur-g/reviews/01-security-1.md lue | blocking
+- 2026-12-05 11:29 | claude-code/claude-opus-5-5 | qltur-g/01 | security-review | advance accepté (security-1) | code
