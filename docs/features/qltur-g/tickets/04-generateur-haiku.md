@@ -20,4 +20,4 @@ L'implémentation réelle du générateur : SDK `anthropic` Python, modèle `cla
 - API HTTP pour le quota et le retour à l'attente.
 
 ## Notes
-Sans `ANTHROPIC_API_KEY`, le site garde le générateur factice. Erreurs SDK traitées du plus précis au plus général.
+Sans `ANTHROPIC_API_KEY`, le site garde le générateur factice. Erreurs SDK traitées du plus précis au plus général. Une génération qui échoue consomme le quota, car l'appel au modèle a coûté. Ajouter `anthropic` à `[project].dependencies` ne demande pas de ticket tooling (la garde ne protège que `[tool.*]`). Protections C12 à C14, C17 et C18 de l'architecture.

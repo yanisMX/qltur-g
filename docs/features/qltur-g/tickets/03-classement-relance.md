@@ -19,4 +19,4 @@ La fin de partie : un classement commun (pseudos, scores, rangs), révélé rang
 - Page classement (Vitest + Testing Library).
 
 ## Notes
-Les scores repartent de 0 à la relance.
+Les scores repartent de 0 à la relance. Le côté serveur de la relance est livré au ticket 02 : ce ticket est un ticket front.

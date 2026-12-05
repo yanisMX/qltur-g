@@ -19,4 +19,4 @@ L'hôte peut écrire un thème libre (longueur bornée) au lieu d'un thème prop
 - API HTTP pour le refus et la longueur.
 
 ## Notes
-Une vérification refusée ne consomme pas de quota de partie.
+Une vérification refusée ne consomme pas de quota de partie. Plafond des vérifications (C16) : `quota_daily.checks` limité à `QUIZ_DAILY_CAP × 3`, sans nouvelle variable d'environnement ; plafond atteint → 429 et aucun appel. Protection C15 de l'architecture.

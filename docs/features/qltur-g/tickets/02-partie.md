@@ -27,3 +27,9 @@ L'hôte choisit un des 4 thèmes proposés et 5, 10 ou 15 questions, puis lance.
 
 ## Notes
 L'interface du générateur (`générer(thème, nombre)`) est posée ici ; le ticket 04 en livre l'implémentation Haiku.
+
+Suit `docs/features/qltur-g/architecture.md` (section du ticket 02 et protections C10, C11, C19 à C23). En plus :
+- Extraire `salon.py` de `api.py` sans changer le comportement (les tests de 01 servent de filet).
+- Serveur de la relance : `/start` accepté depuis `classement`, scores remis à 0, `ranking` dans la vue. Le ticket 03 reste un ticket front.
+- Entrée d'un joueur permise en `attente` et en `classement` ; refusée (« Partie en cours ») pendant `generation`, `question` et `revelation`.
+- Mineurs repris de 01 : pseudo avec un caractère Cc ou Cf, ou de clé vide, refusé par un 422 lisible ; `IntegrityError` traduit en 409 ; purge au plus une fois par minute ; plafond de 500 salons vivants (503) ; `try/catch` autour du polling.
