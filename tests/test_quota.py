@@ -50,7 +50,7 @@ class Espion:
 
 
 def httpx() -> Any:
-    return importlib.import_module("httpx")
+    return importlib.import_module("httpx2")
 
 
 def reglages(**env: str) -> Any:
@@ -130,7 +130,8 @@ def test_critere_16_plafond_du_salon_atteint_429_et_haiku_non_appele(
 def test_critere_16_le_plafond_du_salon_ne_se_remet_pas_a_zero_le_lendemain(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    clock = Clock()
+    # Le salon vit 24 h : partir à 23:59:50 UTC et passer au jour suivant 20 s plus tard.
+    clock = Clock(datetime(2027, 1, 15, 23, 59, 50, tzinfo=UTC).timestamp())
     espion = Espion(EchecGeneration("x"))
     client = appli(
         tmp_path,
@@ -141,7 +142,7 @@ def test_critere_16_le_plafond_du_salon_ne_se_remet_pas_a_zero_le_lendemain(
     )
     code, token = salon(client)
     assert lancer(client, code, token).status_code == 502
-    clock.now += 86_400
+    clock.now += 20
     assert lancer(client, code, token).status_code == 429
     assert espion.appels == 1
 

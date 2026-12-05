@@ -19,7 +19,7 @@ RACINE = Path(__file__).resolve().parents[1]
 
 
 def httpx() -> Any:
-    return importlib.import_module("httpx")
+    return importlib.import_module("httpx2")
 
 
 def anthropic() -> Any:
