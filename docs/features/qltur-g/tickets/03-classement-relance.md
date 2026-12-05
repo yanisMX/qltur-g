@@ -1,6 +1,6 @@
 # 03: Classement final et relance par l'hôte
 
-Status: ready
+Status: in-progress
 Blocked by: 02
 Spec stories: 24, 25, 26, 27, 38
 Security boundary: no

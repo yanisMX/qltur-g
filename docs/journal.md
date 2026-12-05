@@ -80,3 +80,5 @@ Format : date heure | outil/modèle | ticket | phase | action | état
 - 2026-12-05 12:14 | claude-code/claude-opus-5-5 | qltur-g/02 | security-review | advance accepté (security-1) | done
 - 2026-12-05 12:14 | claude-code/claude-opus-5-5 | qltur-g/03 | ready | next : lancer factory-developer | en cours
 - 2026-12-05 12:14 | claude-code/claude-opus-5-5 | -/- | - | note : Ticket 02 done. Décisions (recommandations des revues) : mineurs de sécurité de 02-1 ajoutés aux notes du ticket 04 ; plafond C19 remplissable par 500 requêtes ajouté aux risques acceptés ; limite par IP dans Caddy laissée hors fonctionnalité (ticket tooling, changement de déploiement à proposer à l'utilisateur à la fin). | -
+- 2026-12-05 12:14 | claude-code/claude-opus-5-5 | qltur-g/03 | ready | next : lancer factory-developer | en cours
+- 2026-12-05 12:17 | claude-code/claude-opus-5-5 | qltur-g/03 | ready | advance accepté (red) | code
