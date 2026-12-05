@@ -6,18 +6,18 @@ import { cn } from "@/lib/utils";
 
 // Composant shadcn/ui (copié dans le dépôt, relu comme notre code).
 const buttonVariants = cva(
-  "inline-flex w-fit items-center justify-center gap-2 rounded-md text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex w-fit min-h-11 items-center justify-center gap-2 rounded-xl text-base font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        outline: "border border-foreground/20 hover:bg-foreground/5",
+        default: "bg-primary text-primary-foreground hover:brightness-110",
+        outline: "border border-line text-foreground hover:bg-surface-2",
         ghost: "hover:bg-foreground/5",
       },
       size: {
-        default: "h-10 px-4",
-        sm: "h-9 px-3",
-        lg: "h-11 px-6",
+        default: "h-11 px-5",
+        sm: "h-11 px-4",
+        lg: "h-14 px-8 text-lg",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

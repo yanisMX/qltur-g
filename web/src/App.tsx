@@ -1,20 +1,22 @@
-import { motion, useReducedMotion } from "motion/react";
+import { MotionConfig } from "motion/react";
 
-import { Button } from "@/components/ui/button";
+import { Game } from "@/pages/Game";
+import { Home } from "@/pages/Home";
+import { Podium } from "@/pages/Podium";
+import { Room } from "@/pages/Room";
+
+const routes: Record<string, () => React.JSX.Element> = {
+  "/": Home,
+  "/salon": Room,
+  "/partie": Game,
+  "/classement": Podium,
+};
 
 export function App() {
-  const reduce = useReducedMotion();
+  const Page = routes[window.location.pathname] ?? Home;
   return (
-    <main className="mx-auto flex min-h-svh max-w-2xl flex-col justify-center gap-6 p-6">
-      <motion.h1
-        className="text-4xl font-semibold tracking-tight"
-        initial={reduce ? false : { opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
-        qltur-g
-      </motion.h1>
-      <p>Point de départ : la maquette remplace cette page.</p>
-      <Button>Commencer</Button>
-    </main>
+    <MotionConfig reducedMotion="user">
+      <Page />
+    </MotionConfig>
   );
 }

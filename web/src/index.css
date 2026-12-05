@@ -1,16 +1,28 @@
 @import "tailwindcss";
 
-/* Jetons du thème : la direction visuelle de la spec les remplace. */
+/* Plateau de jeu télévisé la nuit : jetons de la direction visuelle de la spec. */
 @theme {
-  --color-background: oklch(0.99 0 0);
-  --color-foreground: oklch(0.2 0 0);
-  --color-primary: oklch(0.3 0 0);
-  --color-primary-foreground: oklch(0.98 0 0);
-  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --color-background: #0e1020;
+  --color-surface: #1a1d36;
+  --color-surface-2: #252949;
+  --color-foreground: #f4f5fb;
+  --color-muted: #b4b8d4;
+  --color-primary: #ffb020;
+  --color-primary-foreground: #0e1020;
+  --color-danger: #ff5a5f;
+  --color-success: #3ddc97;
+  --color-line: #3a3f6b;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
 body {
   background: var(--color-background);
   color: var(--color-foreground);
   font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 3px;
 }
