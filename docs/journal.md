@@ -14,3 +14,5 @@ Format : date heure | outil/modèle | ticket | phase | action | état
 - 2026-12-05 11:20 | claude-code/claude-opus-5-5 | qltur-g/mockup | ready | validation : spec, maquette et tickets | ouverts
 - 2026-12-05 11:20 | claude-code/claude-opus-5-5 | qltur-g/01 | ready | next : lancer factory-developer | en cours
 - 2026-12-05 11:23 | claude-code/claude-opus-5-5 | qltur-g/01 | ready | advance refusé (attempt-1, raisons dans le commit) | ready
+- 2026-12-05 11:23 | claude-code/claude-opus-5-5 | qltur-g/01 | ready | next : lancer factory-developer | en cours
+- 2026-12-05 11:23 | claude-code/claude-opus-5-5 | qltur-g/01 | ready | advance accepté (red) | code
