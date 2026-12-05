@@ -87,3 +87,5 @@ Format : date heure | outil/modèle | ticket | phase | action | état
 - 2026-12-05 12:18 | claude-code/claude-opus-5-5 | qltur-g/03 | review | next : lancer factory-reviewer | en cours
 - 2026-12-05 12:21 | claude-code/claude-opus-5-5 | qltur-g/03 | review | revue docs/features/qltur-g/reviews/03-1.md lue | clean
 - 2026-12-05 12:21 | claude-code/claude-opus-5-5 | qltur-g/03 | review | advance accepté (review-1) | done
+- 2026-12-05 12:21 | claude-code/claude-opus-5-5 | qltur-g/04 | ready | next : lancer factory-developer | en cours
+- 2026-12-05 12:21 | claude-code/claude-opus-5-5 | -/- | - | note : Ticket 03 done (revue 03-1 clean). Décisions (recommandations du relecteur) : relance avec un thème libre et retour du marqueur « vous » au classement ajoutés aux notes du ticket 05. | -
