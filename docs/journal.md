@@ -40,3 +40,6 @@ Format : date heure | outil/modèle | ticket | phase | action | état
 - 2026-12-05 11:33 | claude-code/claude-opus-5-5 | qltur-g/01 | tests-fix | advance accepté (tests-fix-1) | code
 - 2026-12-05 11:33 | claude-code/claude-opus-5-5 | qltur-g/01 | code | next : lancer factory-developer | en cours
 - 2026-12-05 11:33 | claude-code/claude-opus-5-5 | qltur-g/01 | code | advance accepté (green) | review
+- 2026-12-05 11:33 | claude-code/claude-opus-5-5 | qltur-g/01 | review | next : lancer factory-reviewer | en cours
+- 2026-12-05 11:35 | claude-code/claude-opus-5-5 | qltur-g/01 | review | revue docs/features/qltur-g/reviews/01-3.md lue | clean
+- 2026-12-05 11:35 | claude-code/claude-opus-5-5 | qltur-g/01 | review | advance accepté (review-3) | security-review
