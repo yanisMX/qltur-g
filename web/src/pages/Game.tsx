@@ -64,7 +64,7 @@ export function Game({
   // Le choix local couvre le temps entre le clic et le sondage suivant.
   const [sent, setSent] = useState<{ index: number; choice: number } | null>(null);
   const mine = sent?.index === question.index ? sent.choice : null;
-  const picked = question.my_choice ?? mine;
+  const picked = revealed ? question.my_choice : (question.my_choice ?? mine);
   const left = useRemaining(question.remaining_ms, revealed);
   const locked = picked !== null && !revealed;
   const seconds = Math.ceil(left / 1000);
@@ -77,14 +77,19 @@ export function Game({
     if (picked !== null || revealed) return;
     setSent({ index: question.index, choice: i });
     if (session) {
-      void post(`/api/rooms/${session.code}/answer`, { question: question.index, choice: i }, session);
+      const sentIndex = question.index;
+      void post(`/api/rooms/${session.code}/answer`, { question: sentIndex, choice: i }, session)
+        .then((r) => {
+          if (!r.ok) setSent((s) => (s?.index === sentIndex ? null : s));
+        })
+        .catch(() => setSent((s) => (s?.index === sentIndex ? null : s)));
     }
   }
 
   // Ordinateur : touches 1 à 4.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (/^[1-4]$/.test(e.key)) pick(Number(e.key) - 1);
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && /^[1-4]$/.test(e.key)) pick(Number(e.key) - 1);
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

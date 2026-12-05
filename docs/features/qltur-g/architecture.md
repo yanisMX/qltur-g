@@ -100,8 +100,8 @@ Toute route sous `/api/rooms/{code}` sauf `join` exige `Authorization: Bearer <j
 | `POST /api/rooms/{code}/join` | `{pseudo}` | 200 `{code, token, pseudo, host}` | 404 « Salon introuvable » ; 409 « Partie en cours », « Salon complet », « Pseudo déjà pris » ; 422 |
 | `GET /api/rooms/{code}` | — | 200 `RoomState` | 401 ; 404 |
 | `POST /api/rooms/{code}/leave` | — | 204 | 401 ; 404 |
-| `POST /api/rooms/{code}/start` (02) | `{theme, count, custom_theme?}` | 200 `RoomState` en `question` | 401 ; 403 « Réservé à l'hôte » ; 409 « Partie en cours » ; 422 ; 422 « Thème refusé : <motif> » (05) ; 429 « Limite atteinte, revenez demain » (04) ; 502 « La génération a échoué, réessayez. » |
-| `POST /api/rooms/{code}/answer` (02) | `{question, choice}` | 200 `{locked: true}` | 401 ; 409 « Réponse déjà envoyée », « Temps écoulé », « Aucune question ouverte » ; 422 |
+| `POST /api/rooms/{code}/start` (02) | `{theme, count, custom_theme?}` | 200 `RoomState` en `question` | 401 ; 403 « Réservé à l'hôte » ; 409 « Partie en cours » ; 422 ; 422 « Thème refusé : <motif> » (05) ; 429 « Limite atteinte, revenez demain » (04) ; 502 « La génération a échoué, réessayez. » ; 409 « La génération a expiré, réessayez. » |
+| `POST /api/rooms/{code}/answer` (02) | `{question, choice}` | 200 `{locked: true}` | 401 ; 409 « Réponse déjà envoyée », « Aucune question ouverte » (réponse tardive : `charger` ferme la question avant) ; 422 |
 
 Validation stricte (F-014) : `count` est `Literal[5, 10, 15]` en `StrictInt` ; `theme` est `Literal["culture", "geographie", "histoire", "drapeaux", "libre"]` ; `choice` et `question` sont des `StrictInt` (`choice` de 0 à 3). `true`, `"1"` ou `4.0` donnent un 422.
 
