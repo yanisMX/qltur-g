@@ -1,0 +1,13 @@
+Status: clean
+
+## Sécurité
+- [minor] [missing-mitigation] docs/features/qltur-g/architecture.md: the file is still missing although the profile is `full` (F-013). There is no list of assets, entry points, trust boundaries or mitigations. This review relies on the « Further Notes » of the spec. This must exist before ticket 02, which crosses a boundary (game state, answers, cheating), and before tickets 04 and 05 (Anthropic key, free theme).
+- [minor] [cost] src/qltur_g/api.py:108 (`POST /api/rooms`): there is still no cap on live rooms and no rate limit, in the code or in `qltur-g.caddy`. Room creation now takes the global write lock (`BEGIN IMMEDIATE`), so a flood of creations makes every other write wait. The SQLite file also grows until the 24 h purge. Fix: a global cap on live rooms in the code, tested through the API, plus a per-IP limit in Caddy (`tooling` ticket).
+- [minor] [hardening] src/qltur_g/api.py:64-69 (`get_db`): every request runs a purge `DELETE` and a `commit`, polling included. That is one write per player per second, on the same lock as `BEGIN IMMEDIATE`. Under heavy load, a wait over 5 s (the `sqlite3` default timeout) gives a 500 « database is locked ». Fix: purge at most once a minute, or in a background task.
+- [minor] [hardening] src/qltur_g/api.py:36-42: `_key` drops Cf characters only for the comparison, and the stored pseudo keeps them. A pseudo made only of U+200B is accepted and shows as empty. A U+202E can reverse how a pseudo is displayed in the ranking. React shows these as plain text, so there is no injection, only display spoofing. Fix: refuse a pseudo with a Cf or control character, or whose key is empty, with a readable 422.
+- [minor] [hardening] src/qltur_g/api.py:95-102 and :115: an `sqlite3.IntegrityError` is still not turned into a 409, unlike the 01-security-1 recommendation. With `BEGIN IMMEDIATE` I saw no 500 in 2000 concurrent requests, so the lock holds. Converting it would cover the remaining edge cases.
+
+**Open questions:**
+1. Should the review file be `Status: clean`? Recommendation: yes. There is no blocking finding, and the blocking finding from 01-security-1 is fixed and covered by a test that fails when the lock is removed.
+2. Who writes `docs/features/qltur-g/architecture.md` and its threat model? Recommendation: run `factory-architect` before ticket 02. It should cover the Anthropic key, the free theme (prompt injection), the Haiku quota, cheating (correct answer exposed too early, late answer), the 4-player limit and the room-creation flood.
+3. Room-creation flood: limit it in the code or at the proxy? Recommendation: both. A cap on live rooms in the code, plus a per-IP limit in Caddy in a `tooling` ticket. At the latest, this goes to the final security review.

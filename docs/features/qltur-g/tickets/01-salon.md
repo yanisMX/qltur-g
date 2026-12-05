@@ -1,6 +1,6 @@
 # 01: Salon — créer, rejoindre et attendre
 
-Status: in-progress
+Status: done
 Blocked by: None
 Spec stories: 1, 2, 3, 4, 5, 6, 7, 8, 31, 32, 33, 34, 35
 Security boundary: yes
