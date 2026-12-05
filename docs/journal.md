@@ -95,3 +95,6 @@ Format : date heure | outil/modèle | ticket | phase | action | état
 - 2026-12-05 12:26 | claude-code/claude-opus-5-5 | qltur-g/04 | code | tests-fix manuel (tests-fix-1) : 2 tests faux du commit rouge : (1) test_haiku.py et test_quota.py importaient httpx, absent (anthropic 2.17 dépend de httpx2, comme le groupe dev) ; remplacé par httpx2. (2) test_critere_16_le_plafond_du_salon_ne_se_remet_pas_a_zero_le_lendemain avançait de 86 400 s, au-delà des 24 h de vie du salon (404 au lieu de 429) ; départ à 23:59:50 UTC puis +20 s, qui change de jour UTC. | code
 - 2026-12-05 12:26 | claude-code/claude-opus-5-5 | qltur-g/04 | code | next : lancer factory-developer | en cours
 - 2026-12-05 12:26 | claude-code/claude-opus-5-5 | qltur-g/04 | code | advance accepté (green) | review
+- 2026-12-05 12:26 | claude-code/claude-opus-5-5 | qltur-g/04 | review | next : lancer factory-reviewer | en cours
+- 2026-12-05 15:16 | claude-code/claude-opus-5-5 | qltur-g/04 | review | revue docs/features/qltur-g/reviews/04-1.md lue | clean
+- 2026-12-05 15:16 | claude-code/claude-opus-5-5 | qltur-g/04 | review | advance accepté (review-1) | security-review
