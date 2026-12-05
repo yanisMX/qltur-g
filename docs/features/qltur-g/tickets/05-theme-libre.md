@@ -1,6 +1,6 @@
 # 05: Thème libre avec vérification de conformité
 
-Status: ready
+Status: in-progress
 Blocked by: 04
 Spec stories: 10, 11
 Security boundary: yes
