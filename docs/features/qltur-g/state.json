@@ -3,7 +3,7 @@
   "mockup": "done",
   "tickets": {
     "01": {
-      "phase": "code",
+      "phase": "review",
       "security_boundary": true,
       "review_cycles": 1,
       "security_cycles": 1,

@@ -38,3 +38,5 @@ Format : date heure | outil/modèle | ticket | phase | action | état
 - 2026-12-05 11:32 | claude-code/claude-opus-5-5 | qltur-g/01 | tests-fix | next : lancer factory-developer | en cours
 - 2026-12-05 11:32 | claude-code/claude-opus-5-5 | qltur-g/01 | - | note : tests-fix 01 refusé (aucun test nouveau rouge) : les tests de course sont des régressions d'un correctif déjà présent. Décision : garder ces tests et ajouter dans le même passage des tests rouges pour les mineurs de spec encore ouverts (pseudo unique sans tenir compte de la casse ni des caractères invisibles, story 7 ; message clair pour un pseudo vide). Leçon pour l'usine : tests-fix d'un correctif déjà en place. | -
 - 2026-12-05 11:33 | claude-code/claude-opus-5-5 | qltur-g/01 | tests-fix | advance accepté (tests-fix-1) | code
+- 2026-12-05 11:33 | claude-code/claude-opus-5-5 | qltur-g/01 | code | next : lancer factory-developer | en cours
+- 2026-12-05 11:33 | claude-code/claude-opus-5-5 | qltur-g/01 | code | advance accepté (green) | review

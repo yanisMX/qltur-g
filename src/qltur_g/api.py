@@ -4,6 +4,7 @@ import hashlib
 import secrets
 import sqlite3
 import time
+import unicodedata
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Annotated, Any
@@ -33,6 +34,12 @@ CREATE TABLE IF NOT EXISTS players (
 
 class Join(BaseModel):
     pseudo: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=16)]
+
+
+def _key(pseudo: str) -> str:
+    """Clé de comparaison : NFKC, sans caractères invisibles (Cf), sans casse."""
+    text = unicodedata.normalize("NFKC", pseudo)
+    return "".join(c for c in text if unicodedata.category(c) != "Cf").casefold()
 
 
 def _hash(token: str) -> str:
@@ -117,7 +124,7 @@ def create_app(clock: Callable[[], float] = time.time) -> FastAPI:
         players = _players(db, code)
         if len(players) >= MAX_PLAYERS:
             raise HTTPException(409, "Salon complet")
-        if any(p["pseudo"] == body.pseudo for p in players):
+        if any(_key(p["pseudo"]) == _key(body.pseudo) for p in players):
             raise HTTPException(409, "Pseudo déjà pris")
         return add_player(db, code, body.pseudo)
 

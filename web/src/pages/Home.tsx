@@ -9,13 +9,20 @@ const field =
 
 export function Home({ onEnter }: { onEnter?: (session: Session) => void }) {
   // Un lien d'invitation /?code=XXXXXX ouvre directement le formulaire, code prérempli.
-  const invited = new URLSearchParams(window.location.search).get('code') ?? ''
+  const invited = (new URLSearchParams(window.location.search).get('code') ?? '')
+    .toUpperCase()
+    .replace(/[^A-HJ-NP-Z2-9]/g, '')
+    .slice(0, 6)
   const [joining, setJoining] = useState(invited !== '')
   const [pseudo, setPseudo] = useState('')
-  const [code, setCode] = useState(invited.toUpperCase())
+  const [code, setCode] = useState(invited)
   const [error, setError] = useState('')
 
   async function enter(url: string) {
+    if (!pseudo.trim()) {
+      setError('Choisissez un pseudo.')
+      return
+    }
     const result = await post(url, { pseudo })
     if (result.ok) onEnter?.({ code: result.data.code, token: result.data.token })
     else setError(result.message)
@@ -61,7 +68,7 @@ export function Home({ onEnter }: { onEnter?: (session: Session) => void }) {
               {error}
             </p>
           )}
-          <Button size="lg" className="w-full" onClick={() => enter(`/api/rooms/${code}/join`)}>
+          <Button size="lg" className="w-full" onClick={() => enter(`/api/rooms/${encodeURIComponent(code)}/join`)}>
             Rejoindre
           </Button>
           <Button size="lg" variant="ghost" className="w-full" onClick={() => setJoining(false)}>
