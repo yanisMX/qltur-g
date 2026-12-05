@@ -1,8 +1,9 @@
 {
   "feature": "qltur-g",
-  "feature_phase": "acceptance",
+  "feature_phase": "integration",
   "mockup": "done",
   "final_cycles": 1,
+  "qa_cycles": 1,
   "tickets": {
     "01": {
       "phase": "done",

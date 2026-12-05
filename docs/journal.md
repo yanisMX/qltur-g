@@ -120,3 +120,6 @@ Format : date heure | outil/modèle | ticket | phase | action | état
 - 2026-12-05 15:28 | claude-code/claude-opus-5-5 | qltur-g/final | final-security | next : lancer factory-security-reviewer | en cours
 - 2026-12-05 15:31 | claude-code/claude-opus-5-5 | qltur-g/final | final-security | revue docs/features/qltur-g/reviews/final-security.md lue | clean
 - 2026-12-05 15:31 | claude-code/claude-opus-5-5 | qltur-g/final | final-security | advance accepté (final-security-1) | acceptance
+- 2026-12-05 15:31 | claude-code/claude-opus-5-5 | qltur-g/final | acceptance | next : lancer factory-acceptance-tester | en cours
+- 2026-12-05 15:31 | claude-code/claude-opus-5-5 | qltur-g/final | acceptance | next : lancer factory-acceptance-tester | en cours
+- 2026-12-05 15:34 | claude-code/claude-opus-5-5 | qltur-g/final | acceptance | advance accepté (qa-1) | integration
