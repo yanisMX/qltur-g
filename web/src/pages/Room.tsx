@@ -32,6 +32,51 @@ export const themes = [
   ['drapeaux', 'Drapeaux']
 ] as const
 
+/** Les 4 thèmes proposés et le champ de thème libre : écrire choisit le thème libre. */
+export function ThemePicker({
+  theme,
+  libre,
+  onTheme,
+  onLibre
+}: {
+  theme: string
+  libre: string
+  onTheme: (key: string) => void
+  onLibre: (texte: string) => void
+}) {
+  return (
+    <>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 text-sm font-medium text-muted">Thème</legend>
+        <div className="grid grid-cols-2 gap-2">
+          {themes.map(([key, label]) => (
+            <Choice
+              key={key}
+              name="theme"
+              label={label}
+              checked={!libre && theme === key}
+              onChange={() => onTheme(key)}
+            />
+          ))}
+        </div>
+      </fieldset>
+      <div className="flex flex-col gap-2">
+        <label htmlFor="libre" className="text-sm font-medium text-muted">
+          Ou un thème libre
+        </label>
+        <input
+          id="libre"
+          value={libre}
+          maxLength={60}
+          onChange={(e) => onLibre(e.target.value)}
+          placeholder="Les volcans, le cinéma des années 80…"
+          className="h-14 w-full rounded-xl bg-surface px-4 text-base placeholder:text-muted"
+        />
+      </div>
+    </>
+  )
+}
+
 const inviteUrl = (roomCode: string) => `${window.location.origin}/?code=${roomCode}`
 
 /** Partage le lien d'invitation (feuille de partage du téléphone) ou copie le code. */
@@ -100,9 +145,10 @@ export function Room({
   generating?: boolean
   message?: string | null
   onLeave?: () => void
-  onStart?: (theme: string, count: number) => Promise<string | undefined>
+  onStart?: (theme: string, count: number, custom?: string) => Promise<string | undefined>
 }) {
   const [theme, setTheme] = useState<string>(themes[0][0])
+  const [libre, setLibre] = useState('')
   const [count, setCount] = useState(10)
   const [launching, setLaunching] = useState(false)
   const [error, setError] = useState('')
@@ -110,7 +156,8 @@ export function Room({
   async function launch() {
     setError('')
     setLaunching(true)
-    const refus = await onStart?.(theme, count)
+    const custom = libre.trim()
+    const refus = await (custom ? onStart?.('libre', count, custom) : onStart?.(theme, count))
     if (refus) setError(refus)
     setLaunching(false)
   }
@@ -144,33 +191,15 @@ export function Room({
           <h2 id="reglages" className="sr-only">
             Réglages de l'hôte
           </h2>
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-2 text-sm font-medium text-muted">Thème</legend>
-            <div className="grid grid-cols-2 gap-2">
-              {themes.map(([key, label]) => (
-                <Choice
-                  key={key}
-                  name="theme"
-                  label={label}
-                  checked={theme === key}
-                  onChange={() => setTheme(key)}
-                />
-              ))}
-            </div>
-          </fieldset>
-          <div className="flex flex-col gap-2">
-            <label htmlFor="libre" className="text-sm font-medium text-muted">
-              Ou un thème libre
-            </label>
-            {/* Désactivé jusqu'au ticket 05 (thème libre) : le serveur n'accepte pas encore ce thème. */}
-            <input
-              id="libre"
-              disabled
-              maxLength={60}
-              placeholder="Bientôt disponible"
-              className="h-14 w-full rounded-xl bg-surface px-4 text-base placeholder:text-muted disabled:opacity-60"
-            />
-          </div>
+          <ThemePicker
+            theme={theme}
+            libre={libre}
+            onTheme={(key) => {
+              setTheme(key)
+              setLibre('')
+            }}
+            onLibre={setLibre}
+          />
           <fieldset>
             <legend className="mb-2 text-sm font-medium text-muted">Nombre de questions</legend>
             <div className="grid grid-cols-3 gap-2">

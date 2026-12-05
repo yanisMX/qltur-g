@@ -24,8 +24,9 @@ function LiveRoom({ session, onLeave }: { session: Session; onLeave: () => void 
   if (room.state === 'question' || room.state === 'revelation') {
     return <Game room={room} session={session} onLeave={leave} />
   }
-  const start = async (theme: string, count: number) => {
-    const result = await post(`/api/rooms/${session.code}/start`, { theme, count }, session)
+  const start = async (theme: string, count: number, custom?: string) => {
+    const corps = custom ? { theme, count, custom_theme: custom } : { theme, count }
+    const result = await post(`/api/rooms/${session.code}/start`, corps, session)
     return result.ok ? undefined : result.message
   }
   if (room.state === 'classement') return <Podium room={room} onLeave={leave} onStart={start} />

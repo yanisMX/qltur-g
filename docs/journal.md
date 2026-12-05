@@ -107,3 +107,5 @@ Format : date heure | outil/modèle | ticket | phase | action | état
 - 2026-12-05 15:21 | claude-code/claude-opus-5-5 | qltur-g/05 | ready | advance accepté (red) | code
 - 2026-12-05 15:21 | claude-code/claude-opus-5-5 | qltur-g/05 | code | next : lancer factory-developer | en cours
 - 2026-12-05 15:23 | claude-code/claude-opus-5-5 | qltur-g/05 | code | tests-fix manuel (tests-fix-1) : Test faux du commit rouge : « critère 3 : un thème libre écrit part avec le lancement et ouvre la partie » (web/src/theme-libre.test.tsx). Son GET simulé renvoyait toujours « attente », alors que l'App suit le sondage ; la partie ne pouvait pas s'ouvrir. Le GET renvoie maintenant la partie après le POST, comme dans les tests du ticket 03. | code
+- 2026-12-05 15:23 | claude-code/claude-opus-5-5 | qltur-g/05 | code | next : lancer factory-developer | en cours
+- 2026-12-05 15:23 | claude-code/claude-opus-5-5 | qltur-g/05 | code | advance accepté (green) | review

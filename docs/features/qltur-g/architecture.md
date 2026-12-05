@@ -305,3 +305,10 @@ Chaque protection porte un numéro `Cnn`. Un ticket qui nomme une protection doi
 - `db.VERSION = 3` : colonne `rooms.games_generated` et table `quota_daily(day, games, checks)`. `store.reserver_generation(db, code, maintenant, reglages)` compte la partie avant tout appel au modèle ; un échec consomme le quota.
 - `/start` attrape toute `Exception` du générateur. `GET /api/rooms/{code}` lit sans verrou et ne prend `BEGIN IMMEDIATE` que si une transition est due (`_EcritureDue`).
 - `.env.example` : `ANTHROPIC_API_KEY`, `QUIZ_MODEL`, `QUIZ_MAX_TOKENS`, `QUIZ_DAILY_CAP`, `QUIZ_ROOM_CAP`.
+
+### Ticket 05
+
+- `questions.normaliser_theme_libre` (importe `salon.Refus`) et `questions.valider(..., drapeau_requis)` : pour le thème `drapeaux`, une question sans drapeau lève `EchecGeneration`.
+- `GenerateurHaiku._appeler` factorise l'appel au SDK ; `verifier_theme` rend `Accepte` ou `Refuse(motif)` (schéma `{accepte, motif}`, types stricts). Le thème libre n'entre que dans `<theme_utilisateur>…</theme_utilisateur>`, avec `<` et `>` remplacés par des espaces.
+- `/start` : `theme` accepte `libre` et `custom_theme: StrictStr | None`. Le quota de partie est réservé dans le premier temps, puis rendu (`store.rendre_generation`) si le thème est refusé ; `store.reserver_verification` compte `quota_daily.checks` (plafond `daily_cap × 3`, C16). Un refus rend 422 « Thème refusé : <motif> » et le salon repasse en `attente` avec ce message.
+- Front : `Room.tsx` exporte `ThemePicker` (4 thèmes et champ libre), réutilisé par `Podium`. `onStart(theme, count, custom?)` envoie `custom_theme` quand le champ est rempli. Au classement, le marqueur « vous » est un `aria-label` et un `::after`, pas du texte.

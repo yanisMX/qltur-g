@@ -76,12 +76,17 @@ def retirer_joueur(db: sqlite3.Connection, code: str, joueur_id: int) -> None:
 
 
 def passer_en_generation(
-    db: sqlite3.Connection, code: str, theme: str, nombre: int, maintenant: float
+    db: sqlite3.Connection,
+    code: str,
+    theme: str,
+    nombre: int,
+    maintenant: float,
+    libre: str | None = None,
 ) -> None:
     db.execute(
-        "UPDATE rooms SET state = 'generation', theme = ?, question_count = ?, custom_theme = NULL,"
+        "UPDATE rooms SET state = 'generation', theme = ?, question_count = ?, custom_theme = ?,"
         " message = NULL, generation_started_at = ? WHERE code = ?",
-        (theme, nombre, maintenant, code),
+        (theme, nombre, libre, maintenant, code),
     )
 
 
@@ -144,11 +149,33 @@ def ajouter_reponse(db: sqlite3.Connection, code: str, r: Reponse) -> None:
     )
 
 
+def _jour(maintenant: float) -> str:
+    return datetime.fromtimestamp(maintenant, UTC).strftime("%Y-%m-%d")
+
+
+def rendre_generation(db: sqlite3.Connection, code: str, maintenant: float) -> None:
+    """Rend la partie comptée par `reserver_generation` (un thème libre refusé n'en coûte pas)."""
+    db.execute("UPDATE quota_daily SET games = games - 1 WHERE day = ?", (_jour(maintenant),))
+    db.execute("UPDATE rooms SET games_generated = games_generated - 1 WHERE code = ?", (code,))
+
+
+def reserver_verification(db: sqlite3.Connection, maintenant: float, reglages: Reglages) -> bool:
+    """Compte une vérification de thème libre (C16) : au plus `daily_cap × 3` par jour UTC."""
+    jour = _jour(maintenant)
+    db.execute("INSERT OR IGNORE INTO quota_daily (day) VALUES (?)", (jour,))
+    if db.execute("SELECT checks FROM quota_daily WHERE day = ?", (jour,)).fetchone()[0] >= (
+        reglages.daily_cap * 3
+    ):
+        return False
+    db.execute("UPDATE quota_daily SET checks = checks + 1 WHERE day = ?", (jour,))
+    return True
+
+
 def reserver_generation(
     db: sqlite3.Connection, code: str, maintenant: float, reglages: Reglages
 ) -> bool:
     """Compte une partie (jour UTC, salon) ; False si un plafond est atteint. Sous verrou."""
-    jour = datetime.fromtimestamp(maintenant, UTC).strftime("%Y-%m-%d")
+    jour = _jour(maintenant)
     db.execute("INSERT OR IGNORE INTO quota_daily (day) VALUES (?)", (jour,))
     du_jour = db.execute("SELECT games FROM quota_daily WHERE day = ?", (jour,)).fetchone()[0]
     du_salon = db.execute("SELECT games_generated FROM rooms WHERE code = ?", (code,)).fetchone()[0]

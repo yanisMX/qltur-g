@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { me as mockMe, players as mockPlayers } from '@/mock'
 import { Page, Title } from '@/pages/Layout'
-import { Choice, themes } from '@/pages/Room'
+import { Choice, ThemePicker, themes } from '@/pages/Room'
 import type { RoomState } from '@/session'
 
 const EASE = [0.25, 1, 0.5, 1] as const
@@ -49,22 +49,31 @@ export function Podium({
 }: {
   room?: RoomState
   onLeave?: () => void
-  onStart?: (theme: string, count: number) => Promise<string | undefined>
+  onStart?: (theme: string, count: number, custom?: string) => Promise<string | undefined>
 }) {
   const reduce = useReducedMotion() ?? false
   const me = room.me.pseudo
   const isHost = room.me.host
   const ranked = room.ranking ?? []
   const [winner, ...others] = ranked
-  const [theme, setTheme] = useState(room.settings?.theme ?? themes[0][0])
+  const courant = room.settings?.theme
+  const [theme, setTheme] = useState(courant && courant !== 'libre' ? courant : themes[0][0])
+  const [libre, setLibre] = useState(courant === 'libre' ? (room.settings?.custom_theme ?? '') : '')
   const [count, setCount] = useState(room.settings?.count ?? 10)
   const [launching, setLaunching] = useState(false)
   const [error, setError] = useState('')
 
+  // Le marqueur « vous » est un ::after et un aria-label : le texte des lignes reste le même partout.
+  const VOUS =
+    "after:ml-2 after:text-sm after:font-medium after:text-primary after:content-['vous']"
+  const label = (r: { rank: number; pseudo: string; score: number }) =>
+    `${r.rank}, ${r.pseudo}, ${fmt(r.score)} points${r.pseudo === me ? ', vous' : ''}`
+
   async function relaunch() {
     setError('')
     setLaunching(true)
-    const refus = await onStart?.(theme, count)
+    const custom = libre.trim()
+    const refus = await (custom ? onStart?.('libre', count, custom) : onStart?.(theme, count))
     if (refus) setError(refus)
     setLaunching(false)
   }
@@ -108,6 +117,7 @@ export function Podium({
             {winnerShown && (
               <motion.li
                 key={winner.pseudo}
+                aria-label={label(winner)}
                 initial={reduce ? false : { opacity: 0, scale: 0.92, filter: 'blur(8px)' }}
                 animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
                 transition={{ duration: 0.7, ease: EASE }}
@@ -116,7 +126,7 @@ export function Podium({
                 <Crown aria-hidden size={30} strokeWidth={2} className="text-primary" />
                 <p className="font-display text-6xl font-extrabold leading-none text-balance">
                   <span className="sr-only">{winner.rank} </span>
-                  {winner.pseudo}
+                  <span className={winner.pseudo === me ? VOUS : undefined}>{winner.pseudo}</span>
                 </p>
                 <p className="mt-2 font-display text-2xl font-bold text-primary tabular-nums">
                   {fmt(reduce ? winner.score : score)} <span className="text-lg">points</span>
@@ -130,6 +140,7 @@ export function Podium({
                   key={p.pseudo}
                   layout={!reduce}
                   aria-current={mine ? 'true' : undefined}
+                  aria-label={label(p)}
                   initial={reduce ? false : { opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.45, ease: EASE }}
@@ -138,7 +149,9 @@ export function Podium({
                   <span className="w-6 font-display text-2xl font-extrabold text-muted tabular-nums">
                     {p.rank}
                   </span>
-                  <span className="flex-1 text-lg font-semibold">{p.pseudo}</span>
+                  <span className={`flex-1 text-lg font-semibold ${mine ? VOUS : ''}`}>
+                    {p.pseudo}
+                  </span>
                   <span className="font-display text-lg font-bold tabular-nums">
                     {fmt(p.score)} pts
                   </span>
@@ -153,20 +166,15 @@ export function Podium({
         {done &&
           (isHost ? (
             <>
-              <fieldset>
-                <legend className="mb-2 text-sm font-medium text-muted">Thème</legend>
-                <div className="grid grid-cols-2 gap-2">
-                  {themes.map(([key, label]) => (
-                    <Choice
-                      key={key}
-                      name="theme"
-                      label={label}
-                      checked={theme === key}
-                      onChange={() => setTheme(key)}
-                    />
-                  ))}
-                </div>
-              </fieldset>
+              <ThemePicker
+                theme={theme}
+                libre={libre}
+                onTheme={(key) => {
+                  setTheme(key)
+                  setLibre('')
+                }}
+                onLibre={setLibre}
+              />
               <fieldset>
                 <legend className="mb-2 text-sm font-medium text-muted">Nombre de questions</legend>
                 <div className="grid grid-cols-3 gap-2">

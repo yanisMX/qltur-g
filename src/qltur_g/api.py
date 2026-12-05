@@ -19,9 +19,9 @@ from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_v
 from qltur_g import partie, salon, store
 from qltur_g.config import Reglages
 from qltur_g.db import connect, initialiser
-from qltur_g.generateur import Generateur, GenerateurFactice
+from qltur_g.generateur import Generateur, GenerateurFactice, Refuse
 from qltur_g.generateur_haiku import GenerateurHaiku, creer_client
-from qltur_g.questions import Propose
+from qltur_g.questions import Libre, Propose, Question, normaliser_theme_libre
 from qltur_g.salon import Joueur, Refus
 
 WEB_DIST = Path(__file__).resolve().parents[2] / "web" / "dist"
@@ -37,8 +37,9 @@ class Join(BaseModel):
 
 class Start(BaseModel):
     model_config = ConfigDict(strict=True)
-    theme: Literal["culture", "geographie", "histoire", "drapeaux"]
+    theme: Literal["culture", "geographie", "histoire", "drapeaux", "libre"]
     count: Literal[5, 10, 15]
+    custom_theme: StrictStr | None = None
 
     @field_validator("count", mode="before")
     @classmethod
@@ -228,18 +229,37 @@ def create_app(
             raise Refus("Réservé à l'hôte", 403)
         if ctx.state not in ("attente", "classement"):
             raise Refus("Partie en cours")
+        texte = None
+        if body.theme == "libre":  # invalide : refusé avant tout appel au modèle (C15)
+            texte = normaliser_theme_libre(body.custom_theme or "")
         debut = clock()
         if not store.reserver_generation(db, code, debut, reglages):  # avant tout appel au modèle
             raise Refus("Limite atteinte, revenez demain", 429)
-        store.passer_en_generation(db, code, body.theme, body.count, debut)
+        if texte is not None and not store.reserver_verification(db, debut, reglages):  # C16
+            raise Refus("Limite atteinte, revenez demain", 429)  # annule aussi la partie réservée
+        store.passer_en_generation(db, code, body.theme, body.count, debut, texte)
         db.commit()  # les autres joueurs voient « génération » ; l'appel suivant tient hors verrou
+        questions: list[Question] = []
+        echec = motif = None
         try:
-            questions, echec = generateur.generer(Propose(body.theme), body.count), None
+            if texte is not None:
+                verdict = generateur.verifier_theme(texte)
+                if isinstance(verdict, Refuse):
+                    motif = verdict.motif[:200]
+            if motif is None:
+                theme = Libre(texte) if texte is not None else Propose(body.theme)
+                questions = generateur.generer(theme, body.count)
         except Exception:  # toute panne ramène à l'attente, message générique
-            questions, echec = [], "La génération a échoué, réessayez."
+            echec = "La génération a échoué, réessayez."
         ctx = ouvrir(db, code, authorization)
         if ctx.state != "generation" or ctx.room["generation_started_at"] != debut:
             raise Refus("La génération a expiré, réessayez.")
+        if motif is not None:
+            refus = f"Thème refusé : {motif}"
+            store.retour_attente(db, code, refus)
+            store.rendre_generation(db, code, debut)  # un thème refusé ne coûte pas de partie
+            db.commit()
+            raise Refus(refus, 422)
         if echec:
             store.retour_attente(db, code, echec)
             db.commit()
