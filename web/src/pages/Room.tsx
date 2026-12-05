@@ -6,7 +6,7 @@ import { players as mockPlayers, roomCode as mockCode } from '@/mock'
 import { Page, Title } from '@/pages/Layout'
 import type { Player } from '@/session'
 
-function Choice({
+export function Choice({
   name,
   label,
   checked,
@@ -25,7 +25,7 @@ function Choice({
   )
 }
 
-const themes = [
+export const themes = [
   ['culture', 'Culture générale'],
   ['geographie', 'Géographie'],
   ['histoire', 'Histoire'],

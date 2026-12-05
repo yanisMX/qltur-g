@@ -290,3 +290,7 @@ Chaque protection porte un numéro `Cnn`. Un ticket qui nomme une protection doi
 - Un salon expiré est supprimé quand une lecture le trouve (`store.salon`), en plus de la purge globale limitée à une fois par minute (le test 01 du critère 19 l'exige).
 - Entrée : `verifier_entree` compare la clé du pseudo (sans Cf) avant `normaliser_pseudo` : un pseudo qui ne diffère d'un pseudo pris que par des caractères invisibles reste un 409 « Pseudo déjà pris » (test 01).
 - Front : `Game` et `Room` prennent l'état du salon en propriétés ; sans propriétés, ils montrent la maquette. En état `classement`, l'App affiche `Room` (réglages de relance) en attendant `Podium` branché au ticket 03. Le champ de thème libre est désactivé jusqu'au ticket 05.
+
+### Ticket 03
+
+- `Podium` prend `{room, onLeave, onStart}` ; sans `room`, il montre la maquette. L'App l'affiche en état `classement` (plus `Room`). Le classement est un seul `<ol>` : le gagnant en premier, les autres rangs révélés du dernier au 2e. Les réglages de relance (thème, nombre) partent de `room.settings`. `Room.tsx` exporte `Choice` et `themes`, réutilisés par `Podium`. Aucune route ni module serveur changé.

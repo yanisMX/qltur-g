@@ -6,13 +6,7 @@ import { Home } from '@/pages/Home'
 import { Podium } from '@/pages/Podium'
 import { Room } from '@/pages/Room'
 import { useRoom } from '@/useRoom'
-import {
-  clearSession,
-  loadSession,
-  post,
-  saveSession,
-  type Session
-} from '@/session'
+import { clearSession, loadSession, post, saveSession, type Session } from '@/session'
 
 const routes: Record<string, React.ComponentType> = {
   '/salon': Room,
@@ -20,7 +14,7 @@ const routes: Record<string, React.ComponentType> = {
   '/classement': Podium
 }
 
-/** Choisit la page selon l'état du salon (classement : le salon, en attendant le ticket 03). */
+/** Choisit la page selon l'état du salon . */
 function LiveRoom({ session, onLeave }: { session: Session; onLeave: () => void }) {
   const room = useRoom(session, onLeave)
   if (!room) return null
@@ -30,6 +24,11 @@ function LiveRoom({ session, onLeave }: { session: Session; onLeave: () => void 
   if (room.state === 'question' || room.state === 'revelation') {
     return <Game room={room} session={session} onLeave={leave} />
   }
+  const start = async (theme: string, count: number) => {
+    const result = await post(`/api/rooms/${session.code}/start`, { theme, count }, session)
+    return result.ok ? undefined : result.message
+  }
+  if (room.state === 'classement') return <Podium room={room} onLeave={leave} onStart={start} />
   return (
     <Room
       code={room.code}
@@ -38,10 +37,7 @@ function LiveRoom({ session, onLeave }: { session: Session; onLeave: () => void 
       generating={room.state === 'generation'}
       message={room.message}
       onLeave={leave}
-      onStart={async (theme, count) => {
-        const result = await post(`/api/rooms/${session.code}/start`, { theme, count }, session)
-        return result.ok ? undefined : result.message
-      }}
+      onStart={start}
     />
   )
 }
