@@ -117,3 +117,6 @@ Format : date heure | outil/modèle | ticket | phase | action | état
 - 2026-12-05 15:28 | claude-code/claude-opus-5-5 | qltur-g/05 | security-review | advance accepté (security-1) | done
 - 2026-12-05 15:28 | claude-code/claude-opus-5-5 | qltur-g/final | final-security | next : lancer factory-security-reviewer | en cours
 - 2026-12-05 15:28 | claude-code/claude-opus-5-5 | -/- | - | note : Ticket 05 done (05-1 et 05-security-1 clean). Décision (recommandation) : injection du verdict par le thème libre ajoutée aux risques acceptés. Mineurs restants pour la revue finale : test du rollback au 429 C16, taille de custom_theme non bornée, motif du modèle non normalisé, thème refusé visible dans le salon. | -
+- 2026-12-05 15:28 | claude-code/claude-opus-5-5 | qltur-g/final | final-security | next : lancer factory-security-reviewer | en cours
+- 2026-12-05 15:31 | claude-code/claude-opus-5-5 | qltur-g/final | final-security | revue docs/features/qltur-g/reviews/final-security.md lue | clean
+- 2026-12-05 15:31 | claude-code/claude-opus-5-5 | qltur-g/final | final-security | advance accepté (final-security-1) | acceptance
