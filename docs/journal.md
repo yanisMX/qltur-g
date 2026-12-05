@@ -62,3 +62,6 @@ Format : date heure | outil/modèle | ticket | phase | action | état
 - 2026-12-05 12:04 | claude-code/claude-opus-5-5 | qltur-g/02 | code | tests-fix manuel (tests-fix-1) : test_critere_3_un_pseudo_invisible_ou_de_controle_est_refuse_a_l_entree contredit test_critere_3_pseudo_pris_sans_casse_ni_caracteres_invisibles du ticket 01 (422 contre 409 pour un pseudo de même clé que l'hôte). Hôte changé de Camille en Nora ; la collision reste couverte par le test 01. | code
 - 2026-12-05 12:04 | claude-code/claude-opus-5-5 | qltur-g/02 | code | next : lancer factory-developer | en cours
 - 2026-12-05 12:04 | claude-code/claude-opus-5-5 | qltur-g/02 | code | advance accepté (green) | review
+- 2026-12-05 12:04 | claude-code/claude-opus-5-5 | qltur-g/02 | review | next : lancer factory-reviewer | en cours
+- 2026-12-05 12:07 | claude-code/claude-opus-5-5 | qltur-g/02 | review | revue docs/features/qltur-g/reviews/02-1.md lue | blocking
+- 2026-12-05 12:07 | claude-code/claude-opus-5-5 | qltur-g/02 | review | advance accepté (review-1) | code
