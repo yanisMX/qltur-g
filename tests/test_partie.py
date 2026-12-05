@@ -795,7 +795,7 @@ def test_critere_3_un_pseudo_invisible_ou_de_controle_est_refuse_en_creation(
 def test_critere_3_un_pseudo_invisible_ou_de_controle_est_refuse_a_l_entree(
     client: TestClient, pseudo: str
 ) -> None:
-    code, (hote,) = salle(client, "Camille")
+    code, (hote,) = salle(client, "Nora")
     r = client.post(f"/api/rooms/{code}/join", json={"pseudo": pseudo})
     assert r.status_code == 422
     assert r.json()["detail"] == "Pseudo invalide"
