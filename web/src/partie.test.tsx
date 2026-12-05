@@ -276,6 +276,44 @@ describe("page partie", () => {
     }
   });
 
+  it.each([["metaKey"], ["ctrlKey"], ["altKey"]])(
+    "critère 25 : la touche 1 avec %s n'envoie rien",
+    async (modif) => {
+      session();
+      const api = stubSalon(jeu());
+      render(<App />);
+      await screen.findByRole("heading", { level: 1, name: "Quel pays porte ce drapeau ?" });
+      fireEvent.keyDown(window, { key: "1", [modif]: true });
+      expect(posts(api, "/answer")).toHaveLength(0);
+    },
+  );
+
+  it("critère 24 et 9 : une réponse refusée (409) n'est ni verrouillée ni juste à la révélation", async () => {
+    session();
+    let refusee = false;
+    stubApi(async (url, init) => {
+      if (init?.method === "POST") {
+        if (url.endsWith("/answer")) {
+          refusee = true;
+          return reply(409, { detail: "Aucune question ouverte" });
+        }
+        return Promise.resolve(new Response(null, { status: 204 }));
+      }
+      return reply(
+        200,
+        refusee
+          ? etat("revelation", { question: { ...question, my_choice: null, correct: 1, remaining_ms: 0 } })
+          : jeu(),
+      );
+    });
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(await screen.findByRole("button", { name: /Japon/ }));
+    await screen.findByText(/Temps écoulé/, undefined, { timeout: 4000 });
+    expect(screen.queryByText("C'est juste !")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Votre choix/)).not.toBeInTheDocument();
+  });
+
   it("critère 24 : un choix verrouillé ne repart pas avec une touche", async () => {
     session();
     const api = stubSalon(jeu({ my_choice: 1 }));

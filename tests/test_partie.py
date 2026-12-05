@@ -433,6 +433,30 @@ def test_critere_9_l_index_d_une_autre_question_est_refuse(client: TestClient) -
     assert vue(client, code, hote)["question"]["answered_count"] == 0
 
 
+def test_critere_9_l_index_d_une_autre_question_donne_409_aucune_question_ouverte(
+    client: TestClient,
+) -> None:
+    code, (hote, _) = salle(client, "Camille", "Yanis")
+    lancer(client, code, hote)
+    ouverte = vue(client, code, hote)["question"]["index"]
+    r = client.post(
+        f"/api/rooms/{code}/answer", json={"question": ouverte + 1, "choice": 0}, headers=auth(hote)
+    )
+    assert r.status_code == 409
+    assert r.json()["detail"] == "Aucune question ouverte"
+
+
+def test_critere_9_une_reponse_tardive_donne_409_aucune_question_ouverte(
+    client: TestClient, clock: Clock
+) -> None:
+    code, (hote, _) = salle(client, "Camille", "Yanis")
+    lancer(client, code, hote)
+    clock.now += 15.01
+    r = repondre(client, code, hote)
+    assert r.status_code == 409
+    assert r.json()["detail"] == "Aucune question ouverte"
+
+
 def test_critere_9_repondre_hors_question_est_refuse(client: TestClient) -> None:
     code, (hote,) = salle(client, "Camille")
     r = client.post(
