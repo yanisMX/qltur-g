@@ -29,3 +29,7 @@ Format : date heure | outil/modèle | ticket | phase | action | état
 - 2026-12-05 11:29 | claude-code/claude-opus-5-5 | qltur-g/01 | code | next : lancer factory-developer | en cours
 - 2026-12-05 11:29 | claude-code/claude-opus-5-5 | qltur-g/01 | - | note : Revue sécurité 01-1 : rapport sans ligne Status, écrit Status: blocking d'après le constat [blocking]. Questions : pas de factory-architect hors next (même décision qu'avant) ; flot de création de salons laissé en minor pour l'instant, à reprendre à la revue finale (plafond en code recommandé, limite Caddy = ticket tooling). | -
 - 2026-12-05 11:30 | claude-code/claude-opus-5-5 | qltur-g/01 | code | advance accepté (green) | review
+- 2026-12-05 11:30 | claude-code/claude-opus-5-5 | qltur-g/01 | review | next : lancer factory-reviewer | en cours
+- 2026-12-05 11:30 | claude-code/claude-opus-5-5 | qltur-g/01 | - | note : Correctif 01 : BEGIN IMMEDIATE corrige la course sur la limite de 4, mais aucun test du dépôt ne la couvre (développeur sans droit sur les tests à l'étape code). Test de jointures simultanées à ajouter dans un ticket de correction ou à la revue finale, avec les mineurs restants (casse et Unicode du pseudo, encodeURIComponent, try/catch du polling, purge par requête). | -
+- 2026-12-05 11:31 | claude-code/claude-opus-5-5 | qltur-g/01 | review | revue docs/features/qltur-g/reviews/01-2.md lue | blocking
+- 2026-12-05 11:31 | claude-code/claude-opus-5-5 | qltur-g/01 | review | advance accepté (review-2) | tests-fix
