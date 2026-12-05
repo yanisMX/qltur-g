@@ -101,3 +101,5 @@ Format : date heure | outil/modèle | ticket | phase | action | état
 - 2026-12-05 15:16 | claude-code/claude-opus-5-5 | qltur-g/04 | security-review | next : lancer factory-security-reviewer | en cours
 - 2026-12-05 15:17 | claude-code/claude-opus-5-5 | qltur-g/04 | security-review | revue docs/features/qltur-g/reviews/04-security-1.md lue | clean
 - 2026-12-05 15:17 | claude-code/claude-opus-5-5 | qltur-g/04 | security-review | advance accepté (security-1) | done
+- 2026-12-05 15:17 | claude-code/claude-opus-5-5 | qltur-g/05 | ready | next : lancer factory-developer | en cours
+- 2026-12-05 15:18 | claude-code/claude-opus-5-5 | -/- | - | note : Ticket 04 done (04-1 et 04-security-1 clean ; rapport de sécurité sans ligne Status, écrit Status: clean faute de constat bloquant). Le relecteur sécurité a dû muter les vrais fichiers src (copie refusée), restaurés ; git status propre vérifié. Décisions (recommandations) : drapeau obligatoire pour le thème drapeaux ajouté au ticket 05 ; plafond du jour épuisable ajouté aux risques acceptés. F-012 et dépendance anthropic : à traiter à la rétrospective. | -
