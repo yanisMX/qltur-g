@@ -92,10 +92,10 @@ Un site web mobile-first, sombre, sans compte. Un joueur crée un salon et reço
 ## Direction visuelle
 
 - Produit : un quiz entre amis sur téléphone, qu'on lance en quelques secondes avec un code.
-- Caractère : vif, joueur, un peu théâtral, jamais criard. Le chrono met de la tension, le classement donne la récompense.
+- Caractère : épuré, vif, joueur, jamais criard. Mobile first : une seule colonne, peu de cadres et de bordures, beaucoup d'air, une action principale par écran. Le chrono met de la tension, le classement donne la récompense.
 - Univers : un plateau de jeu télévisé la nuit. Fond nuit #0E1020, accent ambre #FFB020, corail #FF5A5F pour l'erreur et l'urgence, menthe #3DDC97 pour la bonne réponse. Titres en Bricolage Grotesque, texte en Inter.
 - Moment fort : la révélation du classement final. Les rangs montent un à un, le gagnant en dernier, dans un halo ambre.
-- Signature : la barre de chrono ambre qui se vide sur toute la largeur, puis vire au corail dans les 5 dernières secondes. Les 4 choix sont de gros blocs en grille 2×2, faits pour le pouce.
+- Signature : la barre de chrono ambre qui se vide sur toute la largeur, puis vire au corail dans les 5 dernières secondes. Les 4 choix sont de gros blocs faits pour le pouce, qui s'adaptent à la taille de l'écran : ils remplissent la hauteur libre sous la question (grille 2×2, ou 4 lignes si l'écran est étroit ou le texte long), sans défilement sur un téléphone.
 
 ## Testing Decisions
 
