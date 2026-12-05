@@ -11,6 +11,8 @@ Contrat testé :
 import importlib
 import re
 import sqlite3
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -245,3 +247,44 @@ def test_critere_23_quitter_sans_jeton_est_refuse(client: TestClient) -> None:
     room = create(client)
     assert client.post(f"/api/rooms/{room['code']}/leave").status_code == 401
     assert len(state(client, room["code"], room["token"]).json()["players"]) == 1
+
+
+def _joins_simultanes(client: TestClient, code: str, pseudos: list[str]) -> list[Any]:
+    barrier = threading.Barrier(len(pseudos))
+
+    def join(pseudo: str) -> Any:
+        barrier.wait()
+        return client.post(f"/api/rooms/{code}/join", json={"pseudo": pseudo})
+
+    with ThreadPoolExecutor(max_workers=len(pseudos)) as pool:
+        return list(pool.map(join, pseudos))
+
+
+def test_critere_3_joins_simultanes_ne_depassent_pas_4_joueurs(client: TestClient) -> None:
+    host = create(client)
+    responses = _joins_simultanes(client, host["code"], [f"Joueur{i}" for i in range(8)])
+    codes = sorted(r.status_code for r in responses)
+    assert codes == [200] * 3 + [409] * 5
+    assert all(r.json()["detail"] == "Salon complet" for r in responses if r.status_code == 409)
+    state = client.get(f"/api/rooms/{host['code']}", headers=auth(host["token"])).json()
+    assert len(state["players"]) == 4
+
+
+def test_critere_3_joins_simultanes_au_meme_pseudo_ne_creent_qu_une_entree(
+    client: TestClient,
+) -> None:
+    host = create(client)
+    responses = _joins_simultanes(client, host["code"], ["Louise"] * 6)
+    assert sorted(r.status_code for r in responses) == [200] + [409] * 5
+    state = client.get(f"/api/rooms/{host['code']}", headers=auth(host["token"])).json()
+    assert sorted(p["pseudo"] for p in state["players"]) == ["Camille", "Louise"]
+
+
+@pytest.mark.parametrize("second", ["camille", "CAMILLE", "Camille​", "Cam­ille", "Ｃamille"])
+def test_critere_3_pseudo_pris_sans_casse_ni_caracteres_invisibles(
+    client: TestClient, second: str
+) -> None:
+    host = create(client)
+    response = client.post(f"/api/rooms/{host['code']}/join", json={"pseudo": second})
+    assert response.status_code == 409
+    assert response.json()["detail"] == "Pseudo déjà pris"

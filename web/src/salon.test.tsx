@@ -255,3 +255,36 @@ describe("accessibilité mobile", () => {
     expect(ratio("primary-foreground", "primary")).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+describe("accueil : constats de revue", () => {
+  it.each([[""], ["   "]])(
+    "critère 3 : le pseudo %j donne un message clair dans role=alert",
+    async (pseudo) => {
+      stubApi(async () => reply(422, { detail: [{ loc: ["body", "pseudo"], msg: "too short" }] }));
+      const user = userEvent.setup();
+      render(<App />);
+      if (pseudo) await user.type(screen.getByLabelText("Votre pseudo"), pseudo);
+      await user.click(screen.getByRole("button", { name: "Créer un salon" }));
+      const alert = await screen.findByRole("alert");
+      expect(alert).toHaveTextContent(/pseudo/i);
+      expect(alert).not.toHaveTextContent("Une erreur est survenue");
+    },
+  );
+
+  it.each([
+    ["K7M2QXZZZZ"],
+    ["K7!M2QXOI"],
+    ["K7M2QX/../admin"],
+  ])("critère 22 : le code %j de ?code= est coupé à 6 caractères autorisés", async (raw) => {
+    window.history.pushState({}, "", `/?code=${encodeURIComponent(raw)}`);
+    const api = stubApi(async () =>
+      reply(200, { code: "K7M2QX", token: "tok-2", pseudo: "Yanis", host: false }),
+    );
+    const user = userEvent.setup();
+    render(<App />);
+    expect(screen.getByLabelText("Code du salon")).toHaveValue("K7M2QX");
+    await user.type(screen.getByLabelText("Votre pseudo"), "Yanis");
+    await user.click(screen.getByRole("button", { name: "Rejoindre" }));
+    expect(String(api.mock.calls[0][0])).toBe("/api/rooms/K7M2QX/join");
+  });
+});
