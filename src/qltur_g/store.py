@@ -2,7 +2,9 @@
 
 import json
 import sqlite3
+from datetime import UTC, datetime
 
+from qltur_g.config import Reglages
 from qltur_g.partie import EtatPartie, Reponse
 from qltur_g.questions import Question
 from qltur_g.salon import Joueur
@@ -140,3 +142,18 @@ def ajouter_reponse(db: sqlite3.Connection, code: str, r: Reponse) -> None:
         " VALUES (?, ?, ?, ?, ?, ?)",
         (code, r.idx, r.joueur, r.choix, r.at, r.points),
     )
+
+
+def reserver_generation(
+    db: sqlite3.Connection, code: str, maintenant: float, reglages: Reglages
+) -> bool:
+    """Compte une partie (jour UTC, salon) ; False si un plafond est atteint. Sous verrou."""
+    jour = datetime.fromtimestamp(maintenant, UTC).strftime("%Y-%m-%d")
+    db.execute("INSERT OR IGNORE INTO quota_daily (day) VALUES (?)", (jour,))
+    du_jour = db.execute("SELECT games FROM quota_daily WHERE day = ?", (jour,)).fetchone()[0]
+    du_salon = db.execute("SELECT games_generated FROM rooms WHERE code = ?", (code,)).fetchone()[0]
+    if du_jour >= reglages.daily_cap or du_salon >= reglages.room_cap:
+        return False
+    db.execute("UPDATE quota_daily SET games = games + 1 WHERE day = ?", (jour,))
+    db.execute("UPDATE rooms SET games_generated = games_generated + 1 WHERE code = ?", (code,))
+    return True

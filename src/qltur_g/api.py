@@ -1,6 +1,7 @@
 """Adaptateur HTTP : /health, l'API des salons et des parties, puis le front (web/dist)."""
 
 import hashlib
+import os
 import random
 import secrets
 import sqlite3
@@ -16,9 +17,11 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
 
 from qltur_g import partie, salon, store
+from qltur_g.config import Reglages
 from qltur_g.db import connect, initialiser
 from qltur_g.generateur import Generateur, GenerateurFactice
-from qltur_g.questions import EchecGeneration, Propose
+from qltur_g.generateur_haiku import GenerateurHaiku, creer_client
+from qltur_g.questions import Propose
 from qltur_g.salon import Joueur, Refus
 
 WEB_DIST = Path(__file__).resolve().parents[2] / "web" / "dist"
@@ -62,6 +65,10 @@ class Ctx:
         return self.etat.etat if self.etat else str(self.room["state"])
 
 
+class _EcritureDue(Exception):
+    """Une lecture sans verrou a trouvé une transition à écrire."""
+
+
 def _hash(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
@@ -69,10 +76,17 @@ def _hash(token: str) -> str:
 def create_app(
     clock: Callable[[], float] = time.time,
     generateur: Generateur | None = None,
+    reglages: Reglages | None = None,
     rng: random.Random | None = None,
 ) -> FastAPI:
     app = FastAPI(title="qltur-g")
-    generateur = generateur or GenerateurFactice()
+    reglages = reglages or Reglages.depuis_env(os.environ)
+    if generateur is None:
+        generateur = (
+            GenerateurHaiku(creer_client(reglages), reglages)
+            if reglages.api_key
+            else GenerateurFactice()
+        )
     rng = rng or random.SystemRandom()
     derniere_purge = float("-inf")
     with connect() as setup:
@@ -102,8 +116,16 @@ def create_app(
     Db = Annotated[sqlite3.Connection, Depends(get_db)]
     Auth = Annotated[str | None, Header()]
 
-    def charger(db: sqlite3.Connection, code: str, authorization: str | None, exiger: bool) -> Ctx:
-        """Lit le salon, applique les transitions dues (génération figée, chrono). Sous verrou."""
+    def charger(
+        db: sqlite3.Connection,
+        code: str,
+        authorization: str | None,
+        exiger: bool,
+        lecture: bool = False,
+    ) -> Ctx:
+        """Lit le salon, applique les transitions dues (génération figée, chrono). Sous verrou.
+
+        En `lecture`, sans verrou : lève `_EcritureDue` au lieu d'écrire."""
         now = clock()
         room = store.salon(db, code, now)
         if room is None:
@@ -119,6 +141,8 @@ def create_app(
             room["state"] == "generation"
             and now - room["generation_started_at"] > GENERATION_TIMEOUT_S
         ):
+            if lecture:
+                raise _EcritureDue
             store.retour_attente(db, code, "La génération a pris trop de temps, réessayez.")
             room = store.salon(db, code, now)
             assert room is not None
@@ -126,6 +150,8 @@ def create_app(
         if etat is not None:
             suivant = partie.avancer(etat, now, len(joueurs))
             if suivant != etat:
+                if lecture:
+                    raise _EcritureDue
                 store.maj_etat(db, code, suivant)
                 etat = suivant
         return Ctx(room, me, joueurs, etat)
@@ -182,7 +208,10 @@ def create_app(
 
     @app.get("/api/rooms/{code}")
     def room_state(code: str, db: Db, authorization: Auth = None) -> dict[str, Any]:
-        return etat_salon(ouvrir(db, code, authorization))
+        try:
+            return etat_salon(charger(db, code, authorization, True, lecture=True))
+        except _EcritureDue:
+            return etat_salon(ouvrir(db, code, authorization))
 
     @app.post("/api/rooms/{code}/leave", status_code=204)
     def leave_room(code: str, db: Db, authorization: Auth = None) -> Response:
@@ -200,11 +229,13 @@ def create_app(
         if ctx.state not in ("attente", "classement"):
             raise Refus("Partie en cours")
         debut = clock()
+        if not store.reserver_generation(db, code, debut, reglages):  # avant tout appel au modèle
+            raise Refus("Limite atteinte, revenez demain", 429)
         store.passer_en_generation(db, code, body.theme, body.count, debut)
         db.commit()  # les autres joueurs voient « génération » ; l'appel suivant tient hors verrou
         try:
             questions, echec = generateur.generer(Propose(body.theme), body.count), None
-        except EchecGeneration:
+        except Exception:  # toute panne ramène à l'attente, message générique
             questions, echec = [], "La génération a échoué, réessayez."
         ctx = ouvrir(db, code, authorization)
         if ctx.state != "generation" or ctx.room["generation_started_at"] != debut:

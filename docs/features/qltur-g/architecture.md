@@ -294,3 +294,13 @@ Chaque protection porte un numéro `Cnn`. Un ticket qui nomme une protection doi
 ### Ticket 03
 
 - `Podium` prend `{room, onLeave, onStart}` ; sans `room`, il montre la maquette. L'App l'affiche en état `classement` (plus `Room`). Le classement est un seul `<ol>` : le gagnant en premier, les autres rangs révélés du dernier au 2e. Les réglages de relance (thème, nombre) partent de `room.settings`. `Room.tsx` exporte `Choice` et `themes`, réutilisés par `Podium`. Aucune route ni module serveur changé.
+
+### Ticket 04
+
+- Nouveaux modules : `config.py` (`Reglages`, `depuis_env`), `generateur_haiku.py` (`GenerateurHaiku`, `creer_client`). `verifier_theme` de Haiku lève `NotImplementedError` jusqu'au ticket 05.
+- Dépendance `anthropic` ajoutée à `[project].dependencies` (le SDK 2.x dépend de `httpx2`).
+- `create_app(clock, generateur, reglages, rng)` : sans `reglages`, lecture de `os.environ`. Sans `generateur`, Haiku si `ANTHROPIC_API_KEY` existe, sinon le factice.
+- Sortie du modèle : objet JSON `{"questions": [...]}`, passé à `questions.valider`.
+- `db.VERSION = 3` : colonne `rooms.games_generated` et table `quota_daily(day, games, checks)`. `store.reserver_generation(db, code, maintenant, reglages)` compte la partie avant tout appel au modèle ; un échec consomme le quota.
+- `/start` attrape toute `Exception` du générateur. `GET /api/rooms/{code}` lit sans verrou et ne prend `BEGIN IMMEDIATE` que si une transition est due (`_EcritureDue`).
+- `.env.example` : `ANTHROPIC_API_KEY`, `QUIZ_MODEL`, `QUIZ_MAX_TOKENS`, `QUIZ_DAILY_CAP`, `QUIZ_ROOM_CAP`.
