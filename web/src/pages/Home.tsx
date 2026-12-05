@@ -1,63 +1,60 @@
+import { useState } from "react";
+
 import { Button } from "@/components/ui/button";
 import { Page, Title } from "@/pages/Layout";
 
 const field =
-  "h-12 w-full rounded-xl border border-line bg-surface px-4 text-base text-foreground placeholder:text-muted";
+  "h-14 w-full rounded-xl bg-surface px-4 text-base text-foreground placeholder:text-muted";
 
 export function Home() {
+  const [joining, setJoining] = useState(false);
   return (
-    <Page>
-      <header className="flex flex-col gap-3 pt-8">
+    <Page className="justify-center">
+      <header className="flex flex-col gap-3">
         <Title>qltur-g</Title>
-        <p className="text-lg text-muted">
-          Le quiz de culture générale entre amis. Un code, un pseudo, et c'est parti.
-        </p>
+        <p className="text-lg text-muted">Le quiz entre amis. Un code, un pseudo, c'est parti.</p>
       </header>
 
-      <section aria-labelledby="creer" className="flex flex-col gap-3">
-        <h2 id="creer" className="font-display text-xl font-bold">
-          Lancer une partie
-        </h2>
-        <label htmlFor="pseudo-creer" className="text-sm font-medium text-muted">
+      <div className="flex flex-col gap-3">
+        <label htmlFor="pseudo" className="text-sm font-medium text-muted">
           Votre pseudo
         </label>
-        <input id="pseudo-creer" className={field} placeholder="Camille" maxLength={16} />
-        <Button size="lg" className="w-full">
-          Créer un salon
-        </Button>
-      </section>
-
-      <div role="separator" className="flex items-center gap-3 text-sm text-muted">
-        <span className="h-px flex-1 bg-line" />
-        ou
-        <span className="h-px flex-1 bg-line" />
+        <input id="pseudo" className={field} placeholder="Ex. : Camille" maxLength={16} />
       </div>
 
-      <section aria-labelledby="rejoindre" className="flex flex-col gap-3">
-        <h2 id="rejoindre" className="font-display text-xl font-bold">
-          Rejoindre un salon
-        </h2>
-        <label htmlFor="code" className="text-sm font-medium text-muted">
-          Code du salon
-        </label>
-        <input
-          id="code"
-          className={`${field} font-display text-2xl tracking-[0.3em] uppercase`}
-          placeholder="K7M2QX"
-          maxLength={6}
-          autoCapitalize="characters"
-        />
-        <label htmlFor="pseudo-rejoindre" className="text-sm font-medium text-muted">
-          Votre pseudo
-        </label>
-        <input id="pseudo-rejoindre" className={field} placeholder="Yanis" maxLength={16} />
-        <Button size="lg" variant="outline" className="w-full">
-          Rejoindre
-        </Button>
-        <p role="alert" className="text-sm text-danger">
-          Salon introuvable. Vérifiez le code.
-        </p>
-      </section>
+      {joining ? (
+        <div className="flex flex-col gap-3">
+          <label htmlFor="code" className="text-sm font-medium text-muted">
+            Code du salon
+          </label>
+          <input
+            id="code"
+            className={`${field} font-display text-2xl tracking-[0.3em] uppercase`}
+            placeholder="K7M2QX"
+            maxLength={6}
+            autoCapitalize="characters"
+            aria-describedby="code-erreur"
+          />
+          <p id="code-erreur" role="alert" className="text-sm text-danger">
+            Salon introuvable. Vérifiez le code.
+          </p>
+          <Button size="lg" className="w-full">
+            Rejoindre
+          </Button>
+          <Button size="lg" variant="ghost" className="w-full" onClick={() => setJoining(false)}>
+            Plutôt créer un salon
+          </Button>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3">
+          <Button size="lg" className="w-full">
+            Créer un salon
+          </Button>
+          <Button size="lg" variant="ghost" className="w-full" onClick={() => setJoining(true)}>
+            J'ai un code
+          </Button>
+        </div>
+      )}
     </Page>
   );
 }

@@ -1,47 +1,96 @@
-import { Crown } from "lucide-react";
+import { Check, Copy, Crown, Share2 } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { players, roomCode, themes } from "@/mock";
 import { Page, Title } from "@/pages/Layout";
 
-function Choice({ name, label, checked, onChange }: {
+function Choice({
+  name,
+  label,
+  checked,
+  onChange,
+}: {
   name: string;
   label: string;
   checked: boolean;
   onChange: () => void;
 }) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-line bg-surface px-3 text-center font-medium has-[:checked]:border-primary has-[:checked]:bg-surface-2 has-[:checked]:text-primary has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-primary">
+    <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl bg-surface px-3 text-center font-medium border border-transparent transition-colors hover:bg-surface-2 has-[:checked]:border-primary has-[:checked]:bg-surface-2 has-[:checked]:text-primary has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary">
       <input type="radio" name={name} checked={checked} onChange={onChange} className="sr-only" />
       {label}
     </label>
   );
 }
 
+const inviteUrl = () => `${window.location.origin}/?code=${roomCode}`;
+
+/** Partage le lien d'invitation (feuille de partage du téléphone) ou copie le code. */
+function ShareCode() {
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    await navigator.clipboard?.writeText(roomCode);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
+  }
+  async function share() {
+    if (navigator.share) {
+      await navigator
+        .share({ title: "qltur-g", text: `Rejoins mon salon : ${roomCode}`, url: inviteUrl() })
+        .catch(() => {});
+    } else {
+      await copy();
+    }
+  }
+  return (
+    <div className="flex flex-col gap-3">
+      <button
+        type="button"
+        onClick={copy}
+        aria-label={`Code du salon ${roomCode.split("").join(" ")}. Toucher pour copier.`}
+        className="-mx-2 flex w-fit items-center gap-3 rounded-xl px-2 text-left"
+      >
+        <span className="font-display text-6xl font-extrabold tracking-[0.05em] text-primary">
+          {roomCode}
+        </span>
+        {copied ? (
+          <Check aria-hidden size={22} className="text-success" />
+        ) : (
+          <Copy aria-hidden size={22} className="text-muted" />
+        )}
+      </button>
+      <div className="flex items-center gap-4">
+        <Button variant="outline" onClick={share}>
+          <Share2 aria-hidden size={18} />
+          Inviter
+        </Button>
+        <p role="status" className="text-sm text-muted">
+          {copied ? "Code copié." : "Ou dictez le code."}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export function Room() {
   const [theme, setTheme] = useState(themes[0]);
   const [count, setCount] = useState(10);
+  const [launching, setLaunching] = useState(false);
   return (
-    <Page>
+    <Page exit="plain">
       <header className="flex flex-col gap-3">
         <Title>Salon d'attente</Title>
-        <p className="text-muted">Dictez ce code à vos amis.</p>
-        <p
-          aria-label={`Code du salon ${roomCode.split("").join(" ")}`}
-          className="rounded-2xl border border-primary bg-surface py-4 text-center font-display text-5xl font-extrabold tracking-[0.25em] text-primary"
-        >
-          {roomCode}
-        </p>
+        <ShareCode />
       </header>
 
-      <section aria-labelledby="joueurs" className="flex flex-col gap-3">
-        <h2 id="joueurs" className="font-display text-xl font-bold">
+      <section aria-labelledby="joueurs" className="flex flex-col gap-2">
+        <h2 id="joueurs" className="text-sm font-medium text-muted">
           Joueurs ({players.length}/4)
         </h2>
-        <ul className="flex flex-col gap-2" aria-live="polite">
+        <ul aria-live="polite">
           {players.map((p) => (
-            <li key={p.pseudo} className="flex min-h-12 items-center gap-3 rounded-xl bg-surface px-4">
+            <li key={p.pseudo} className="flex min-h-12 items-center gap-3 text-lg">
               <span className="flex-1 font-medium">{p.pseudo}</span>
               {p.host && (
                 <span className="flex items-center gap-1 text-sm text-primary">
@@ -53,15 +102,21 @@ export function Room() {
         </ul>
       </section>
 
-      <section aria-labelledby="reglages" className="flex flex-col gap-4">
-        <h2 id="reglages" className="font-display text-xl font-bold">
+      <section aria-labelledby="reglages" className="flex flex-col gap-6">
+        <h2 id="reglages" className="sr-only">
           Réglages de l'hôte
         </h2>
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-sm font-medium text-muted">Thème</legend>
           <div className="grid grid-cols-2 gap-2">
             {themes.map((t) => (
-              <Choice key={t} name="theme" label={t} checked={theme === t} onChange={() => setTheme(t)} />
+              <Choice
+                key={t}
+                name="theme"
+                label={t}
+                checked={theme === t}
+                onChange={() => setTheme(t)}
+              />
             ))}
           </div>
         </fieldset>
@@ -73,22 +128,28 @@ export function Room() {
             id="libre"
             maxLength={60}
             placeholder="Les volcans, le cinéma des années 90…"
-            className="h-12 w-full rounded-xl border border-line bg-surface px-4 text-base placeholder:text-muted"
+            className="h-14 w-full rounded-xl bg-surface px-4 text-base placeholder:text-muted"
           />
         </div>
         <fieldset>
           <legend className="mb-2 text-sm font-medium text-muted">Nombre de questions</legend>
           <div className="grid grid-cols-3 gap-2">
             {[5, 10, 15].map((n) => (
-              <Choice key={n} name="nombre" label={String(n)} checked={count === n} onChange={() => setCount(n)} />
+              <Choice
+                key={n}
+                name="nombre"
+                label={String(n)}
+                checked={count === n}
+                onChange={() => setCount(n)}
+              />
             ))}
           </div>
         </fieldset>
-        <Button size="lg" className="w-full">
+        <Button size="lg" className="w-full" onClick={() => setLaunching(true)}>
           Lancer la partie
         </Button>
-        <p role="status" className="text-center text-sm text-muted">
-          Génération des questions…
+        <p role="status" className="min-h-5 text-center text-sm text-muted">
+          {launching ? "Génération des questions…" : ""}
         </p>
       </section>
     </Page>

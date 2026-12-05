@@ -12,17 +12,111 @@
   --color-danger: #ff5a5f;
   --color-success: #3ddc97;
   --color-line: #3a3f6b;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", ui-sans-serif, sans-serif;
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+html {
+  color-scheme: dark;
+  scrollbar-color: var(--color-line) var(--color-background);
 }
 
 body {
   background: var(--color-background);
   color: var(--color-foreground);
   font-family: var(--font-sans);
+  caret-color: var(--color-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
 }
 
 :focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 3px;
+}
+
+/* La voix d'affichage : Bricolage serrée et un peu condensée aux grandes tailles. */
+@layer base {
+  .font-display {
+    font-optical-sizing: auto;
+    font-stretch: 88%;
+    letter-spacing: -0.02em;
+  }
+}
+
+/*
+ * La lumière du plateau. Un projecteur ambre tombe du haut de la scène, le bord
+ * de l'écran reste dans la nuit, un grain fin donne la matière de la pellicule.
+ * Son intensité suit le moment : tamisée pendant une question, éclatante au
+ * classement (data-light sur la page).
+ */
+.stage {
+  --spot: 0.16;
+  position: relative;
+  isolation: isolate;
+}
+.stage[data-light="dim"] {
+  --spot: 0.07;
+}
+.stage[data-light="flare"] {
+  --spot: 0.3;
+}
+.stage::before,
+.stage::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.stage::before {
+  background:
+    radial-gradient(
+      ellipse 70% 55% at 50% -8%,
+      rgb(255 176 32 / var(--spot)) 0%,
+      rgb(255 176 32 / calc(var(--spot) * 0.35)) 45%,
+      transparent 75%
+    ),
+    radial-gradient(ellipse 120% 80% at 50% 110%, rgb(0 0 0 / 0.55), transparent 70%);
+}
+.stage::after {
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Le halo du gagnant : la lumière du projecteur sur une seule personne. */
+.spotlight {
+  background: radial-gradient(
+    ellipse 55% 60% at 50% 38%,
+    rgb(255 176 32 / 0.3),
+    rgb(255 176 32 / 0.08) 50%,
+    transparent 72%
+  );
+}
+
+@keyframes heartbeat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  15% {
+    transform: scale(1.14);
+  }
+  30% {
+    transform: scale(1);
+  }
+}
+.heartbeat {
+  animation: heartbeat 1s var(--ease-out-quart) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .heartbeat {
+    animation: none;
+  }
 }
