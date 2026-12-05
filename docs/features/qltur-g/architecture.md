@@ -258,6 +258,7 @@ Chaque protection porte un numéro `Cnn`. Un ticket qui nomme une protection doi
 - Le jeton vit dans `localStorage`. Un XSS le volerait ; C22 rend ce cas improbable. Un jeton ne donne qu'une place dans un salon de 24 h au plus.
 - Pas de limite de débit par IP sur `join`. Deviner un code demande environ 10⁹ / 500 essais par salon trouvé. L'impact se limite à entrer dans un salon d'amis. Une limite dans Caddy serait un ticket `tooling` hors de cette fonctionnalité.
 - Le plafond par salon se contourne en recréant un salon. Le plafond du jour borne le coût total.
+- Environ 500 requêtes anonymes peuvent remplir le plafond global de salons vivants (C19) pendant 24 h : toute création reçoit alors un 503. Pas de coût Haiku. Une limite par IP dans Caddy serait un ticket `tooling` hors de cette fonctionnalité (revue 02-security-1).
 - Un joueur voit la question jusqu'à 1 s après les autres, à cause du polling. Le chrono vient du serveur, donc ce retard réduit son temps sans lui donner d'avantage.
 
 ## Décisions
