@@ -1,6 +1,6 @@
 # Spec: qltur-g, quiz de culture générale en multijoueur
 
-Status: draft
+Status: approved
 Profile: full
 Interface: web
 Visibility: public
@@ -48,6 +48,11 @@ Un site web mobile-first, sombre, sans compte. Un joueur crée un salon et reço
 31. En tant que propriétaire du site, je veux que les salons de plus de 24 h soient supprimés, afin de ne rien garder d'inutile.
 32. En tant que joueur, je veux retrouver ma place dans le salon si je recharge la page, afin de ne pas perdre ma partie.
 33. En tant que joueur sur téléphone, je veux une interface lisible au pouce et accessible (WCAG AA), afin de jouer confortablement.
+34. En tant qu'hôte, je veux inviter mes amis depuis le salon (feuille de partage du téléphone ou copie du code), afin qu'ils entrent sans recopier le code à la main.
+35. En tant que joueur, je veux quitter le salon ou la partie, afin de partir proprement sans bloquer les autres.
+36. En tant que joueur, je veux voir que ma réponse est verrouillée et combien de joueurs ont répondu, afin de savoir où en est la question.
+37. En tant que joueur sur ordinateur, je veux répondre avec les touches 1 à 4, afin de jouer au clavier.
+38. En tant que joueur, je veux une courte pause avant l'affichage du gagnant, afin que la révélation crée du suspense.
 
 ## Acceptance Criteria
 
@@ -72,6 +77,11 @@ Un site web mobile-first, sombre, sans compte. Un joueur crée un salon et reço
 19. Les salons créés il y a plus de 24 h ne sont plus accessibles et sont supprimés de la base. (31)
 20. Recharger la page pendant une partie remet le joueur à sa place, avec son pseudo et son score. (32)
 21. Sur un écran de 360 px de large, tout est utilisable sans défilement horizontal. Les cibles tactiles mesurent au moins 44 px. Les contrastes respectent WCAG AA. (33)
+22. Dans le salon, « Inviter » ouvre la feuille de partage avec un lien `/?code=XXXXXX`, ou copie le code si le partage n'existe pas. Le bouton de copie copie le code. Ouvrir le lien préremplit le code à l'accueil. (34)
+23. « Quitter » demande une confirmation pendant une partie, retire le joueur du salon et le ramène à l'accueil. Si l'hôte quitte, le joueur entré le plus tôt devient l'hôte. Un salon vide est supprimé. (35)
+24. Après un choix, l'écran affiche « Réponse verrouillée » et le nombre de joueurs qui ont répondu. Les autres choix sont désactivés jusqu'à la révélation. (19, 36)
+25. Pendant une question, les touches 1 à 4 choisissent les réponses A à D. Chaque choix porte sa lettre. (37)
+26. Le classement se révèle du dernier au 2e, puis marque une pause d'environ 1 s avant le gagnant. Avec `prefers-reduced-motion`, tout s'affiche sans animation ni pause. (25, 38)
 
 ## Implementation Decisions
 
@@ -88,6 +98,7 @@ Un site web mobile-first, sombre, sans compte. Un joueur crée un salon et reço
 - **Configuration `.env`** : `ANTHROPIC_API_KEY`, `QUIZ_MODEL` (défaut `claude-haiku-5-5`), `QUIZ_MAX_TOKENS`, `QUIZ_DAILY_CAP`, `QUIZ_ROOM_CAP`.
 - **Données (SQLite)** : salons (code, hôte, état, réglages, date de création), joueurs (pseudo, jeton haché, score), questions de la partie courante, réponses (joueur, question, choix, instant), compteur quotidien.
 - **Pages** (`web/pages.txt`) : accueil (créer ou rejoindre), salon (attente et réglages de l'hôte), partie (question, chrono, révélation), classement.
+- **Référence visuelle** : la maquette du commit `e5d2fb9` et ses captures `shots/`. Polices Bricolage Grotesque et Inter embarquées via `@fontsource`.
 
 ## Direction visuelle
 

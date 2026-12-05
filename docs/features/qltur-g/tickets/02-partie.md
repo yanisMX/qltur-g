@@ -1,8 +1,8 @@
 # 02: Partie — réglages de l'hôte, questions, chrono et score
 
-Status: draft
+Status: ready
 Blocked by: 01
-Spec stories: 9, 12, 13, 15, 17, 18, 19, 20, 21, 22, 23
+Spec stories: 9, 12, 13, 15, 17, 18, 19, 20, 21, 22, 23, 36, 37
 Security boundary: yes
 
 ## What to build
@@ -17,6 +17,9 @@ L'hôte choisit un des 4 thèmes proposés et 5, 10 ou 15 questions, puis lance.
 - [ ] Critère spec 12 : une question drapeaux affiche un emoji ; aucune image externe n'est chargée.
 - [ ] Critère spec 18 (triche) : avant la fin d'une question, l'API ne donne pas la bonne réponse.
 - [ ] Critère spec 20 (partie partie) : recharger pendant une partie remet le joueur à sa place avec son score.
+- [ ] Critère spec 23 (partie partie) : « Quitter » pendant une partie demande une confirmation ; le joueur sort, la partie continue pour les autres.
+- [ ] Critère spec 24 : après un choix, « Réponse verrouillée » et le nombre de joueurs qui ont répondu ; les autres choix sont désactivés jusqu'à la révélation.
+- [ ] Critère spec 25 : les touches 1 à 4 choisissent A à D ; chaque choix porte sa lettre.
 
 ## Seams under test
 - API HTTP, avec générateur factice et horloge injectés.

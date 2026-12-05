@@ -1,6 +1,6 @@
 # 04: Générateur Haiku et quota de parties
 
-Status: draft
+Status: ready
 Blocked by: 02
 Spec stories: 14, 16, 28, 29, 30
 Security boundary: yes
