@@ -1,46 +1,51 @@
-import { Check, Copy, Crown, Share2 } from "lucide-react";
-import { useState } from "react";
+import { Check, Copy, Crown, Share2 } from 'lucide-react'
+import { useState } from 'react'
 
-import { Button } from "@/components/ui/button";
-import { players, roomCode, themes } from "@/mock";
-import { Page, Title } from "@/pages/Layout";
+import { Button } from '@/components/ui/button'
+import { players as mockPlayers, roomCode as mockCode, themes } from '@/mock'
+import { Page, Title } from '@/pages/Layout'
+import type { Player } from '@/session'
 
 function Choice({
   name,
   label,
   checked,
-  onChange,
+  onChange
 }: {
-  name: string;
-  label: string;
-  checked: boolean;
-  onChange: () => void;
+  name: string
+  label: string
+  checked: boolean
+  onChange: () => void
 }) {
   return (
     <label className="flex min-h-12 cursor-pointer items-center justify-center rounded-xl bg-surface px-3 text-center font-medium border border-transparent transition-colors hover:bg-surface-2 has-[:checked]:border-primary has-[:checked]:bg-surface-2 has-[:checked]:text-primary has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary">
       <input type="radio" name={name} checked={checked} onChange={onChange} className="sr-only" />
       {label}
     </label>
-  );
+  )
 }
 
-const inviteUrl = () => `${window.location.origin}/?code=${roomCode}`;
+const inviteUrl = (roomCode: string) => `${window.location.origin}/?code=${roomCode}`
 
 /** Partage le lien d'invitation (feuille de partage du téléphone) ou copie le code. */
-function ShareCode() {
-  const [copied, setCopied] = useState(false);
+function ShareCode({ roomCode }: { roomCode: string }) {
+  const [copied, setCopied] = useState(false)
   async function copy() {
-    await navigator.clipboard?.writeText(roomCode);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 2000);
+    await navigator.clipboard?.writeText(roomCode)
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 2000)
   }
   async function share() {
     if (navigator.share) {
       await navigator
-        .share({ title: "qltur-g", text: `Rejoins mon salon : ${roomCode}`, url: inviteUrl() })
-        .catch(() => {});
+        .share({
+          title: 'qltur-g',
+          text: `Rejoins mon salon : ${roomCode}`,
+          url: inviteUrl(roomCode)
+        })
+        .catch(() => {})
     } else {
-      await copy();
+      await copy()
     }
   }
   return (
@@ -48,7 +53,7 @@ function ShareCode() {
       <button
         type="button"
         onClick={copy}
-        aria-label={`Code du salon ${roomCode.split("").join(" ")}. Toucher pour copier.`}
+        aria-label={`Code du salon ${roomCode.split('').join(' ')}. Toucher pour copier.`}
         className="-mx-2 flex w-fit items-center gap-3 rounded-xl px-2 text-left"
       >
         <span className="font-display text-6xl font-extrabold tracking-[0.05em] text-primary">
@@ -66,22 +71,30 @@ function ShareCode() {
           Inviter
         </Button>
         <p role="status" className="text-sm text-muted">
-          {copied ? "Code copié." : "Ou dictez le code."}
+          {copied ? 'Code copié.' : 'Ou dictez le code.'}
         </p>
       </div>
     </div>
-  );
+  )
 }
 
-export function Room() {
-  const [theme, setTheme] = useState(themes[0]);
-  const [count, setCount] = useState(10);
-  const [launching, setLaunching] = useState(false);
+export function Room({
+  code = mockCode,
+  players = mockPlayers,
+  onLeave
+}: {
+  code?: string
+  players?: Player[]
+  onLeave?: () => void
+}) {
+  const [theme, setTheme] = useState(themes[0])
+  const [count, setCount] = useState(10)
+  const [launching, setLaunching] = useState(false)
   return (
-    <Page exit="plain">
+    <Page exit="plain" onExit={onLeave}>
       <header className="flex flex-col gap-3">
         <Title>Salon d'attente</Title>
-        <ShareCode />
+        <ShareCode roomCode={code} />
       </header>
 
       <section aria-labelledby="joueurs" className="flex flex-col gap-2">
@@ -149,9 +162,9 @@ export function Room() {
           Lancer la partie
         </Button>
         <p role="status" className="min-h-5 text-center text-sm text-muted">
-          {launching ? "Génération des questions…" : ""}
+          {launching ? 'Génération des questions…' : ''}
         </p>
       </section>
     </Page>
-  );
+  )
 }
