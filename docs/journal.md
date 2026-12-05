@@ -74,3 +74,7 @@ Format : date heure | outil/modèle | ticket | phase | action | état
 - 2026-12-05 12:09 | claude-code/claude-opus-5-5 | qltur-g/02 | review | next : lancer factory-reviewer | en cours
 - 2026-12-05 12:12 | claude-code/claude-opus-5-5 | qltur-g/02 | review | revue docs/features/qltur-g/reviews/02-2.md lue | clean
 - 2026-12-05 12:12 | claude-code/claude-opus-5-5 | qltur-g/02 | review | advance accepté (review-2) | security-review
+- 2026-12-05 12:12 | claude-code/claude-opus-5-5 | qltur-g/02 | security-review | next : lancer factory-security-reviewer | en cours
+- 2026-12-05 12:12 | claude-code/claude-opus-5-5 | qltur-g/02 | - | note : Revue 02-2 clean. Décision (recommandation du relecteur) : les 2 mineurs de sécurité de 02-1 (verrou d'écriture à chaque GET, exceptions du générateur autres qu'EchecGeneration) iront dans les notes du ticket 04, ajoutées après la fin du ticket 02. | -
+- 2026-12-05 12:14 | claude-code/claude-opus-5-5 | qltur-g/02 | security-review | revue docs/features/qltur-g/reviews/02-security-1.md lue | clean
+- 2026-12-05 12:14 | claude-code/claude-opus-5-5 | qltur-g/02 | security-review | advance accepté (security-1) | done
