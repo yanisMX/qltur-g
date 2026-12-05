@@ -33,3 +33,5 @@ Format : date heure | outil/modèle | ticket | phase | action | état
 - 2026-12-05 11:30 | claude-code/claude-opus-5-5 | qltur-g/01 | - | note : Correctif 01 : BEGIN IMMEDIATE corrige la course sur la limite de 4, mais aucun test du dépôt ne la couvre (développeur sans droit sur les tests à l'étape code). Test de jointures simultanées à ajouter dans un ticket de correction ou à la revue finale, avec les mineurs restants (casse et Unicode du pseudo, encodeURIComponent, try/catch du polling, purge par requête). | -
 - 2026-12-05 11:31 | claude-code/claude-opus-5-5 | qltur-g/01 | review | revue docs/features/qltur-g/reviews/01-2.md lue | blocking
 - 2026-12-05 11:31 | claude-code/claude-opus-5-5 | qltur-g/01 | review | advance accepté (review-2) | tests-fix
+- 2026-12-05 11:31 | claude-code/claude-opus-5-5 | qltur-g/01 | tests-fix | next : lancer factory-developer | en cours
+- 2026-12-05 11:32 | claude-code/claude-opus-5-5 | qltur-g/01 | tests-fix | advance refusé (attempt-1, raisons dans le commit) | tests-fix
