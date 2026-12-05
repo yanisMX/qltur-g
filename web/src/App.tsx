@@ -1,17 +1,16 @@
 import { MotionConfig } from 'motion/react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 
 import { Game } from '@/pages/Game'
 import { Home } from '@/pages/Home'
 import { Podium } from '@/pages/Podium'
 import { Room } from '@/pages/Room'
+import { useRoom } from '@/useRoom'
 import {
-  authHeaders,
   clearSession,
   loadSession,
   post,
   saveSession,
-  type RoomState,
   type Session
 } from '@/session'
 
@@ -21,35 +20,27 @@ const routes: Record<string, React.ComponentType> = {
   '/classement': Podium
 }
 
-/** Le salon d'attente : interroge l'état du salon chaque seconde (polling). */
+/** Choisit la page selon l'état du salon (classement : le salon, en attendant le ticket 03). */
 function LiveRoom({ session, onLeave }: { session: Session; onLeave: () => void }) {
-  const [room, setRoom] = useState<RoomState | null>(null)
-
-  useEffect(() => {
-    let active = true
-    async function refresh() {
-      const response = await fetch(`/api/rooms/${session.code}`, {
-        headers: authHeaders(session)
-      })
-      if (!active) return
-      if (response.ok) setRoom((await response.json()) as RoomState)
-      else if (response.status === 401 || response.status === 404) onLeave()
-    }
-    void refresh()
-    const timer = window.setInterval(() => void refresh(), 1000)
-    return () => {
-      active = false
-      window.clearInterval(timer)
-    }
-  }, [session, onLeave])
-
+  const room = useRoom(session, onLeave)
   if (!room) return null
+  const leave = () => {
+    void post(`/api/rooms/${session.code}/leave`, undefined, session).then(onLeave)
+  }
+  if (room.state === 'question' || room.state === 'revelation') {
+    return <Game room={room} session={session} onLeave={leave} />
+  }
   return (
     <Room
       code={room.code}
       players={room.players}
-      onLeave={() => {
-        void post(`/api/rooms/${session.code}/leave`, undefined, session).then(onLeave)
+      me={room.me}
+      generating={room.state === 'generation'}
+      message={room.message}
+      onLeave={leave}
+      onStart={async (theme, count) => {
+        const result = await post(`/api/rooms/${session.code}/start`, { theme, count }, session)
+        return result.ok ? undefined : result.message
       }}
     />
   )

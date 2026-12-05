@@ -278,3 +278,14 @@ Chaque protection porte un numéro `Cnn`. Un ticket qui nomme une protection doi
 6. Les mineurs de 01 et C19 à C22 entrent-ils dans le ticket 02 ? Recommandation : oui, comme le proposaient les revues 01-1 et 01-security-1, en les ajoutant aux notes du ticket 02. Un ticket de correction séparé est l'autre choix.
 
 ## Changements d'architecture
+
+### Ticket 02
+
+- Tables : `players.score` n'existe pas. Le score se déduit des `answers` (`partie._scores`), gelé pendant la question. `quota_daily` et `rooms.games_generated` viennent au ticket 04.
+- `create_app(clock, generateur, rng)` : le paramètre `reglages` n'existe pas encore (ticket 04). Sans générateur, l'application prend `GenerateurFactice`.
+- `salon.Refus(message, status)` et `salon.Joueur` vivent dans `salon.py` ; l'adaptateur HTTP traduit `Refus` en réponse `{detail}`. `sqlite3.IntegrityError` devient un 409 « Action déjà enregistrée » par un gestionnaire d'exception, sans `db.ecriture`.
+- `db.py` : `initialiser()` (version 2, remise à zéro sous `BEGIN IMMEDIATE`). Pas de gestionnaire `ecriture` : chaque route ouvre `BEGIN IMMEDIATE` elle-même (`ouvrir`, `charger` dans `api.py`).
+- Avant la partie (`attente`, `generation`), `players` ne contient que `{pseudo, host}` : les tests du ticket 01 l'exigent. `score` et `answered` apparaissent dès la partie.
+- Un salon expiré est supprimé quand une lecture le trouve (`store.salon`), en plus de la purge globale limitée à une fois par minute (le test 01 du critère 19 l'exige).
+- Entrée : `verifier_entree` compare la clé du pseudo (sans Cf) avant `normaliser_pseudo` : un pseudo qui ne diffère d'un pseudo pris que par des caractères invisibles reste un 409 « Pseudo déjà pris » (test 01).
+- Front : `Game` et `Room` prennent l'état du salon en propriétés ; sans propriétés, ils montrent la maquette. En état `classement`, l'App affiche `Room` (réglages de relance) en attendant `Podium` branché au ticket 03. Le champ de thème libre est désactivé jusqu'au ticket 05.

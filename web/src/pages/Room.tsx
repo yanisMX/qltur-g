@@ -2,7 +2,7 @@ import { Check, Copy, Crown, Share2 } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { players as mockPlayers, roomCode as mockCode, themes } from '@/mock'
+import { players as mockPlayers, roomCode as mockCode } from '@/mock'
 import { Page, Title } from '@/pages/Layout'
 import type { Player } from '@/session'
 
@@ -24,6 +24,13 @@ function Choice({
     </label>
   )
 }
+
+const themes = [
+  ['culture', 'Culture générale'],
+  ['geographie', 'Géographie'],
+  ['histoire', 'Histoire'],
+  ['drapeaux', 'Drapeaux']
+] as const
 
 const inviteUrl = (roomCode: string) => `${window.location.origin}/?code=${roomCode}`
 
@@ -81,15 +88,32 @@ function ShareCode({ roomCode }: { roomCode: string }) {
 export function Room({
   code = mockCode,
   players = mockPlayers,
-  onLeave
+  me = { pseudo: 'Camille', host: true },
+  generating = false,
+  message,
+  onLeave,
+  onStart
 }: {
   code?: string
   players?: Player[]
+  me?: Player
+  generating?: boolean
+  message?: string | null
   onLeave?: () => void
+  onStart?: (theme: string, count: number) => Promise<string | undefined>
 }) {
-  const [theme, setTheme] = useState(themes[0])
+  const [theme, setTheme] = useState<string>(themes[0][0])
   const [count, setCount] = useState(10)
   const [launching, setLaunching] = useState(false)
+  const [error, setError] = useState('')
+
+  async function launch() {
+    setError('')
+    setLaunching(true)
+    const refus = await onStart?.(theme, count)
+    if (refus) setError(refus)
+    setLaunching(false)
+  }
   return (
     <Page exit="plain" onExit={onLeave}>
       <header className="flex flex-col gap-3">
@@ -115,56 +139,65 @@ export function Room({
         </ul>
       </section>
 
-      <section aria-labelledby="reglages" className="flex flex-col gap-6">
-        <h2 id="reglages" className="sr-only">
-          Réglages de l'hôte
-        </h2>
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm font-medium text-muted">Thème</legend>
-          <div className="grid grid-cols-2 gap-2">
-            {themes.map((t) => (
-              <Choice
-                key={t}
-                name="theme"
-                label={t}
-                checked={theme === t}
-                onChange={() => setTheme(t)}
-              />
-            ))}
+      {me.host && (
+        <section aria-labelledby="reglages" className="flex flex-col gap-6">
+          <h2 id="reglages" className="sr-only">
+            Réglages de l'hôte
+          </h2>
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-2 text-sm font-medium text-muted">Thème</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {themes.map(([key, label]) => (
+                <Choice
+                  key={key}
+                  name="theme"
+                  label={label}
+                  checked={theme === key}
+                  onChange={() => setTheme(key)}
+                />
+              ))}
+            </div>
+          </fieldset>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="libre" className="text-sm font-medium text-muted">
+              Ou un thème libre
+            </label>
+            {/* Désactivé jusqu'au ticket 05 (thème libre) : le serveur n'accepte pas encore ce thème. */}
+            <input
+              id="libre"
+              disabled
+              maxLength={60}
+              placeholder="Bientôt disponible"
+              className="h-14 w-full rounded-xl bg-surface px-4 text-base placeholder:text-muted disabled:opacity-60"
+            />
           </div>
-        </fieldset>
-        <div className="flex flex-col gap-2">
-          <label htmlFor="libre" className="text-sm font-medium text-muted">
-            Ou un thème libre
-          </label>
-          <input
-            id="libre"
-            maxLength={60}
-            placeholder="Les volcans, le cinéma des années 90…"
-            className="h-14 w-full rounded-xl bg-surface px-4 text-base placeholder:text-muted"
-          />
-        </div>
-        <fieldset>
-          <legend className="mb-2 text-sm font-medium text-muted">Nombre de questions</legend>
-          <div className="grid grid-cols-3 gap-2">
-            {[5, 10, 15].map((n) => (
-              <Choice
-                key={n}
-                name="nombre"
-                label={String(n)}
-                checked={count === n}
-                onChange={() => setCount(n)}
-              />
-            ))}
-          </div>
-        </fieldset>
-        <Button size="lg" className="w-full" onClick={() => setLaunching(true)}>
-          Lancer la partie
-        </Button>
-        <p role="status" className="min-h-5 text-center text-sm text-muted">
-          {launching ? 'Génération des questions…' : ''}
-        </p>
-      </section>
+          <fieldset>
+            <legend className="mb-2 text-sm font-medium text-muted">Nombre de questions</legend>
+            <div className="grid grid-cols-3 gap-2">
+              {[5, 10, 15].map((n) => (
+                <Choice
+                  key={n}
+                  name="nombre"
+                  label={String(n)}
+                  checked={count === n}
+                  onChange={() => setCount(n)}
+                />
+              ))}
+            </div>
+          </fieldset>
+          <Button size="lg" className="w-full" disabled={launching || generating} onClick={launch}>
+            Lancer la partie
+          </Button>
+          {error && (
+            <p role="alert" className="text-center text-sm text-danger">
+              {error}
+            </p>
+          )}
+        </section>
+      )}
+      <p role="status" className="min-h-5 text-center text-sm text-muted">
+        {launching || generating ? 'Génération des questions…' : (message ?? '')}
+      </p>
     </Page>
   )
 }
