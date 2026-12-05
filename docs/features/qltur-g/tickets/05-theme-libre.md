@@ -1,0 +1,22 @@
+# 05: Thème libre avec vérification de conformité
+
+Status: draft
+Blocked by: 04
+Spec stories: 10, 11
+Security boundary: yes
+
+## What to build
+L'hôte peut écrire un thème libre (longueur bornée) au lieu d'un thème proposé. Avant toute génération, Haiku vérifie la conformité du thème et rend « accepté » ou « refusé » avec un motif. Le thème est passé au modèle comme une donnée délimitée, jamais comme une instruction, pour la vérification comme pour la génération.
+
+## Acceptance criteria
+- [ ] Critère spec 5 (thème libre) : seul l'hôte voit et remplit le champ de thème libre.
+- [ ] Critère spec 6 : un thème libre refusé par la vérification affiche un message de refus ; aucune partie ne démarre et aucune question n'est générée.
+- [ ] Un thème libre accepté lance une partie dont les questions portent sur ce thème.
+- [ ] Un thème libre trop long ou vide est refusé par l'API avant tout appel au modèle.
+
+## Seams under test
+- Interface du générateur (`vérifier_thème`), avec un double du client `anthropic`.
+- API HTTP pour le refus et la longueur.
+
+## Notes
+Une vérification refusée ne consomme pas de quota de partie.
