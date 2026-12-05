@@ -57,8 +57,8 @@ navigateur (React)  --HTTP JSON, Bearer jeton-->  api.py (adaptateur HTTP)
 **`generateur.py` — seam du générateur (ticket 02).** Deux adaptateurs, donc un vrai seam.
 ```python
 class Generateur(Protocol):
-    def generer(self, theme: Theme, nombre: int) -> list[Question]: ...   # lève EchecGeneration
-    def verifier_theme(self, texte: str) -> Verdict: ...                  # Accepte() | Refuse(motif)
+    def generer(self, theme: Theme, nombre: int) -> list[Question]: ...  # lève EchecGeneration
+    def verifier_theme(self, texte: str) -> Verdict: ...  # Accepte() | Refuse(motif)
 ```
 - `GenerateurFactice` (ticket 02) : questions françaises fixes, drapeaux en emoji, toujours valides. `verifier_theme` refuse un texte qui contient le mot `interdit`, pour les tests.
 - `EchecGeneration` : une seule exception pour toute panne (réseau, refus du modèle, `max_tokens`, JSON invalide). Son message est générique ; il ne contient jamais la réponse brute ni la clé.
