@@ -76,13 +76,18 @@ describe("champ de thème libre dans le salon", () => {
   });
 
   it("critère 3 : un thème libre écrit part avec le lancement et ouvre la partie", async () => {
-    const api = await salle();
+    // L'App suit le sondage : après le POST, le serveur simulé renvoie la partie ouverte.
+    let lance = false;
+    const api = await salle(camille, () => (lance ? relance : attente(camille)));
     await userEvent.type(champ(), "Les volcans");
     for (const radio of screen.getAllByRole("radio", { name: /Culture|Géographie|Histoire|Drapeaux/ }))
       expect(radio).not.toBeChecked();
     await userEvent.click(screen.getByRole("button", { name: "Lancer la partie" }));
     expect(corps(api)).toEqual({ theme: "libre", count: 10, custom_theme: "Les volcans" });
-    expect(await screen.findByText("Qui a bâti cette pyramide ?")).toBeInTheDocument();
+    lance = true;
+    expect(
+      await screen.findByText("Qui a bâti cette pyramide ?", {}, { timeout: 3000 }),
+    ).toBeInTheDocument();
   });
 
   it("critère 4 : le thème libre est limité à 60 caractères à la saisie", async () => {
