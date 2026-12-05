@@ -18,3 +18,7 @@ Format : date heure | outil/modèle | ticket | phase | action | état
 - 2026-12-05 11:23 | claude-code/claude-opus-5-5 | qltur-g/01 | ready | advance accepté (red) | code
 - 2026-12-05 11:23 | claude-code/claude-opus-5-5 | qltur-g/01 | code | next : lancer factory-developer | en cours
 - 2026-12-05 11:25 | claude-code/claude-opus-5-5 | qltur-g/01 | code | advance accepté (green) | review
+- 2026-12-05 11:25 | claude-code/claude-opus-5-5 | qltur-g/01 | review | next : lancer factory-reviewer | en cours
+- 2026-12-05 11:25 | claude-code/claude-opus-5-5 | -/- | - | note : Ticket 01 : app = create_app() au niveau module crée data.db (ignoré par git) à l'import ; laissé tel quel, à revoir si gênant (recommandation du développeur). | -
+- 2026-12-05 11:27 | claude-code/claude-opus-5-5 | qltur-g/01 | review | revue docs/features/qltur-g/reviews/01-1.md lue | clean
+- 2026-12-05 11:27 | claude-code/claude-opus-5-5 | qltur-g/01 | review | advance accepté (review-1) | security-review
