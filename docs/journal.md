@@ -134,3 +134,4 @@ Format : date heure | outil/modèle | ticket | phase | action | état
 - Temps : 287 min depuis la première ligne de la fonctionnalité au journal
 
 - 2026-12-05 15:35 | claude-code/claude-opus-5-5 | qltur-g/final | integration | advance accepté (integration-1) | done
+- 2026-12-05 15:40 | claude-code/claude-opus-5-5 | qltur-g/- | - | note : Serveur de production : deploy@<serveur> (utilisateur deploy présent, groupe docker, socle-caddy actif). Fichier known_hosts prêt dans /tmp/qltur-g-known-hosts (ssh-keyscan, empreinte ED25519 SHA256:v3QCHN1i…p460 vérifiée). Adresse aussi dans factory prefs. | -
