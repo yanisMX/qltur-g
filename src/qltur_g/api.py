@@ -100,6 +100,7 @@ def create_app(clock: Callable[[], float] = time.time) -> FastAPI:
 
     @app.post("/api/rooms", status_code=201)
     def create_room(body: Join, db: Db) -> dict[str, Any]:
+        db.execute("BEGIN IMMEDIATE")  # verrou d'écriture avant de lire : pas de course
         while True:
             code = "".join(secrets.choice(CODE_ALPHABET) for _ in range(6))
             if db.execute("SELECT 1 FROM rooms WHERE code = ?", (code,)).fetchone() is None:
@@ -109,6 +110,7 @@ def create_app(clock: Callable[[], float] = time.time) -> FastAPI:
 
     @app.post("/api/rooms/{code}/join")
     def join_room(code: str, body: Join, db: Db) -> dict[str, Any]:
+        db.execute("BEGIN IMMEDIATE")  # le comptage et l'insertion forment un bloc
         room = room_or_404(db, code)
         if room["state"] != "attente":
             raise HTTPException(409, "Partie en cours")

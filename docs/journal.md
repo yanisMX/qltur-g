@@ -26,3 +26,6 @@ Format : date heure | outil/modèle | ticket | phase | action | état
 - 2026-12-05 11:28 | claude-code/claude-opus-5-5 | qltur-g/01 | - | note : Revue 01-1 clean. Question 2 (architecture.md et modèle de menaces absents) : pas de factory-architect hors de factory next ; le chemin site v2 ne le demande pas, la spec porte les décisions d'implémentation. Leçon à écrire pour l'usine. Question 1 (module Salon pur, F-006) : à faire au ticket 02 avec le cœur Partie. | -
 - 2026-12-05 11:29 | claude-code/claude-opus-5-5 | qltur-g/01 | security-review | revue docs/features/qltur-g/reviews/01-security-1.md lue | blocking
 - 2026-12-05 11:29 | claude-code/claude-opus-5-5 | qltur-g/01 | security-review | advance accepté (security-1) | code
+- 2026-12-05 11:29 | claude-code/claude-opus-5-5 | qltur-g/01 | code | next : lancer factory-developer | en cours
+- 2026-12-05 11:29 | claude-code/claude-opus-5-5 | qltur-g/01 | - | note : Revue sécurité 01-1 : rapport sans ligne Status, écrit Status: blocking d'après le constat [blocking]. Questions : pas de factory-architect hors next (même décision qu'avant) ; flot de création de salons laissé en minor pour l'instant, à reprendre à la revue finale (plafond en code recommandé, limite Caddy = ticket tooling). | -
+- 2026-12-05 11:30 | claude-code/claude-opus-5-5 | qltur-g/01 | code | advance accepté (green) | review
