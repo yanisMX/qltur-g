@@ -1,6 +1,6 @@
 # 02: Partie — réglages de l'hôte, questions, chrono et score
 
-Status: ready
+Status: in-progress
 Blocked by: 01
 Spec stories: 9, 12, 13, 15, 17, 18, 19, 20, 21, 22, 23, 36, 37
 Security boundary: yes

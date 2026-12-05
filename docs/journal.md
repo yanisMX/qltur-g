@@ -53,3 +53,5 @@ Format : date heure | outil/modèle | ticket | phase | action | état
 - 2026-12-05 11:49 | claude-code/claude-opus-5-5 | qltur-g/02 | ready | advance refusé (attempt-1, raisons dans le commit) | ready
 - 2026-12-05 11:49 | claude-code/claude-opus-5-5 | qltur-g/02 | ready | next : lancer factory-developer | en cours
 - 2026-12-05 11:50 | claude-code/claude-opus-5-5 | -/- | - | note : advance 02 refusé (tentative 1) par ruff format sur architecture.md (bloc Python de mon commit dfc9d74), pas par les tests. Fichier formaté et commité à part (docs), puis next relancé ; le passage du développeur est inchangé. | -
+- 2026-12-05 11:50 | claude-code/claude-opus-5-5 | qltur-g/02 | ready | next : lancer factory-developer | en cours
+- 2026-12-05 11:50 | claude-code/claude-opus-5-5 | qltur-g/02 | ready | advance accepté (red) | code
